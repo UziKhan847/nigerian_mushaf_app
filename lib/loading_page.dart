@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'l10n/app_localizations.dart';
@@ -24,8 +25,12 @@ class _LoadingPageState extends State<LoadingPage> {
   Future<void> _start() async {
     final app = context.app;
     await app.data.loadAtlas(initialPage: app.settings.lastPage.value);
-    // Warm the verse text for search / indexes once the reader is up.
-    WidgetsBinding.instance.addPostFrameCallback((_) => app.data.verses);
+    // Warm the verse text for search / indexes once the reader is up — but
+    // not on the web, where decoding 2 MB of JSON on a phone blocks the page
+    // just as the reader appears; there it loads when search/indexes open.
+    if (!kIsWeb) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => app.data.verses);
+    }
   }
 
   @override

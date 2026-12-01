@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -54,6 +54,7 @@ class _MushafReaderState extends State<MushafReader> {
 
   @override
   void dispose() {
+    _wheelQuiet?.cancel();
     HardwareKeyboard.instance.removeHandler(_trackModifiers);
     _pc?.dispose();
     _lc?.dispose();
@@ -155,6 +156,80 @@ class _MushafReaderState extends State<MushafReader> {
     } else {
       _reader.step(delta);
     }
+  }
+
+  // ── Wheel / trackpad paging (swipe mode) ──────────────────────────────────
+  //
+  // A PageView treats every wheel/trackpad event as "move a bit, then snap
+  // to the nearest page", so the next event fights the snap and trackpad
+  // swipes jitter. Instead:
+  //  * while a swipe is under way the snap is off (_WheelAwarePagePhysics)
+  //    and the page follows the fingers;
+  //  * as soon as it has moved far enough (or on a mouse-wheel notch) the
+  //    page turn is committed and animated straight away, and the rest of
+  //    that gesture — including trackpad momentum — is ignored;
+  //  * a swipe too small to commit springs back once the events stop.
+
+  static const _commitFraction = 0.12; // of a page
+  final _wheel = _WheelGesture();
+  int _itemCount = 0;
+  double? _wheelStart;
+  Timer? _wheelQuiet;
+
+  void _onWheel(PointerSignalEvent e) {
+    if (e is! PointerScrollEvent) return;
+    if (_reader.zoomed.value || _reader.modifierHeld.value) return;
+    final pc = _pc;
+    if (pc == null || !pc.hasClients || pc.page == null) return;
+
+    // The gesture ends when its events (momentum included) stop.
+    _wheelQuiet?.cancel();
+    _wheelQuiet = Timer(
+        Duration(milliseconds: _wheel.committed ? 160 : 120), _endWheel);
+    if (_wheel.committed) return; // the page is already turning
+
+    // This listener sits above the PageView, so it runs before the
+    // PageView applies the event: just in time to switch the snap off.
+    _wheel.active = true;
+    final before = pc.page!;
+    _wheelStart ??= before;
+    final mouse = e.kind == PointerDeviceKind.mouse;
+
+    // Runs after the PageView has applied this event.
+    scheduleMicrotask(() {
+      final start = _wheelStart;
+      if (!mounted || !pc.hasClients || _wheel.committed || start == null) return;
+      var d = (pc.page ?? before) - start;
+      // e.g. a vertical wheel over the horizontal mushaf moves nothing.
+      if (mouse && d.abs() < 1e-6) d = e.scrollDelta.dy.sign * 1.0;
+      if (mouse ? d != 0 : d.abs() >= _commitFraction) {
+        _wheel.committed = true; // also blocks further wheel scrolling
+        _wheel.active = false;
+        _animateToItem((start.round() + d.sign.toInt()).clamp(0, _itemCount - 1));
+      }
+    });
+  }
+
+  void _endWheel() {
+    final committed = _wheel.committed;
+    _wheel.committed = false;
+    _wheel.active = false;
+    final start = _wheelStart;
+    _wheelStart = null;
+    final pc = _pc;
+    if (committed || !mounted || pc == null || !pc.hasClients || start == null) return;
+    // Too small to turn the page: spring back.
+    final home = start.round();
+    if (((pc.page ?? start) - home).abs() > 0.001) _animateToItem(home);
+  }
+
+  void _animateToItem(int item) {
+    final pc = _pc;
+    if (pc == null || !pc.hasClients) return;
+    final d = motion(context, 280);
+    d == Duration.zero
+        ? pc.jumpToPage(item)
+        : pc.animateToPage(item, duration: d, curve: Curves.easeOutCubic);
   }
 
   // ── Keyboard actions ──────────────────────────────────────────────────────
@@ -374,14 +449,21 @@ class _MushafReaderState extends State<MushafReader> {
         view = PageView.builder(
           controller: _pc,
           scrollDirection: axis,
-          pageSnapping: !scrollMode || zoom,
+          // Snapping comes from _WheelAwarePagePhysics in swipe mode; the
+          // built-in flag would wrap it in a plain PageScrollPhysics and
+          // bring the wheel jitter back.
+          pageSnapping: false,
           allowImplicitScrolling: true,
           physics: locked
               ? const NeverScrollableScrollPhysics()
-              : (scrollMode ? const ClampingScrollPhysics() : const PageScrollPhysics()),
+              : (scrollMode ? const ClampingScrollPhysics() : _WheelAwarePagePhysics(_wheel)),
           itemCount: count,
           itemBuilder: (_, i) => item(i),
         );
+        _itemCount = count;
+        if (!scrollMode) {
+          view = Listener(onPointerSignal: _onWheel, child: view);
+        }
         if (axis == Axis.horizontal) {
           view = Directionality(textDirection: TextDirection.rtl, child: view);
         }
@@ -439,6 +521,40 @@ class _MushafReaderState extends State<MushafReader> {
 }
 
 // ── Pieces ──────────────────────────────────────────────────────────────────
+
+class _WheelGesture {
+  /// A swipe is in progress: don't snap after each event.
+  bool active = false;
+
+  /// The page turn has started: ignore the rest of the gesture.
+  bool committed = false;
+}
+
+/// Page snapping, except while a wheel/trackpad gesture is in progress:
+/// then the "settle" after each event is skipped so events don't fight a
+/// snap animation. The reader snaps once the gesture ends.
+class _WheelAwarePagePhysics extends PageScrollPhysics {
+  const _WheelAwarePagePhysics(this.wheel, {super.parent});
+  final _WheelGesture wheel;
+
+  @override
+  _WheelAwarePagePhysics applyTo(ScrollPhysics? ancestor) =>
+      _WheelAwarePagePhysics(wheel, parent: buildParent(ancestor));
+
+  /// Scrollable checks this for every wheel event: refusing it while a page
+  /// turn is committed keeps trackpad momentum from interrupting it. (Drag
+  /// enablement is only evaluated on layout, so touch/mouse drags are
+  /// unaffected.)
+  @override
+  bool shouldAcceptUserOffset(ScrollMetrics position) =>
+      !wheel.committed && super.shouldAcceptUserOffset(position);
+
+  @override
+  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
+    if (wheel.active && velocity == 0 && !position.outOfRange) return null;
+    return super.createBallisticSimulation(position, velocity);
+  }
+}
 
 class _Spread extends StatelessWidget {
   const _Spread(this.spread);

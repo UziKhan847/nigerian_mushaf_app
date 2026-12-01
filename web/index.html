@@ -36,6 +36,12 @@
     #splash .title { font-size: 28px; font-weight: 700; direction: rtl; }
     @keyframes draw { 0% { stroke-dashoffset: 400 } 60%,100% { stroke-dashoffset: 0 } }
     @keyframes spin { to { transform: rotate(360deg) } }
+    #help { display: none; max-width: 30rem; margin: 0 1.5rem; font-size: 15px; line-height: 1.5;
+      color: var(--fg); text-align: start; }
+    #help.show { display: block; }
+    #help h2 { font-size: 17px; margin: 0 0 .4rem; }
+    #help ul { margin: .4rem 0; padding-inline-start: 1.2rem; }
+    #help .muted { opacity: .75; font-size: 13px; }
     @media (prefers-reduced-motion: reduce) {
       #splash svg, #splash path { animation: none; stroke-dashoffset: 0; }
     }
@@ -49,8 +55,46 @@
       <path class="inner" d="M50 23.6 L55.2 37.5 L68.7 31.3 L62.5 44.8 L76.4 50 L62.5 55.2 L68.7 68.7 L55.2 62.5 L50 76.4 L44.8 62.5 L31.3 68.7 L37.5 55.2 L23.6 50 L37.5 44.8 L31.3 31.3 L44.8 37.5 Z"/>
     </svg>
     <div class="title">المصحف النيجيري</div>
+    <div id="help" role="status"></div>
   </div>
   <script>
+    // Flutter's web renderers are WebAssembly. Hardened browsers (Cromite,
+    // Vanadium and apps using its WebView such as DuckDuckGo on GrapheneOS,
+    // some Firefox forks) turn JavaScript JIT off by default, which removes
+    // or cripples WebAssembly — the app then never starts or crawls. Detect
+    // that and tell the reader what to do instead of spinning forever.
+    (function () {
+      var started = false;
+      window.addEventListener('flutter-first-frame', function () { started = true; });
+      var tips =
+        '<ul>' +
+        '<li>Allow <b>JavaScript JIT</b> / <b>JavaScript optimization</b> for this site ' +
+        '(tap the icon next to the address → Site settings), then reload.</li>' +
+        '<li>Or open this link in <b>Chrome</b>, <b>Firefox</b> or <b>Safari</b>.</li>' +
+        '</ul>' +
+        '<p class="muted">Privacy-hardened browsers (Cromite, Vanadium, DuckDuckGo on ' +
+        'GrapheneOS, some Firefox forks) switch this off by default.</p>';
+      function show(html) {
+        var h = document.getElementById('help');
+        if (!h || started) return;
+        h.innerHTML = html;
+        h.className = 'show';
+      }
+      var wasm = typeof WebAssembly === 'object' &&
+                 typeof WebAssembly.instantiate === 'function';
+      if (!wasm) {
+        show('<h2>This browser has WebAssembly turned off</h2>' +
+             'The Mushaf needs it to draw the pages.' + tips);
+        return;
+      }
+      setTimeout(function () {
+        show('<h2>Still loading…</h2>' +
+             'If this keeps spinning, your browser is probably running ' +
+             'without its JavaScript JIT, which makes the Mushaf very slow ' +
+             'or stops it loading.' + tips);
+      }, 20000);
+    })();
+
     // Fade the HTML splash out once Flutter paints its first frame.
     window.addEventListener('flutter-first-frame', function () {
       var s = document.getElementById('splash');
