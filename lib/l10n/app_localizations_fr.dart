@@ -18,7 +18,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appBy => 'par Quran Quorum';
 
   @override
-  String get navSearch => 'Recher\ncher';
+  String get navSearch => 'Rechercher';
 
   @override
   String get navPageIndex => 'Pages';
@@ -63,7 +63,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navBookmarks => 'Signets';
 
   @override
-  String get navBrightness => 'Lumino\nsité';
+  String get navBrightness => 'Luminosité';
 
   @override
   String get navJuzIndex => 'Juz';
@@ -304,4 +304,144 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get juzIndexTitle => 'Index des Juz';
+
+  @override
+  String get themeSystem => 'Système';
+
+  @override
+  String get navPageLayout => 'Mise en page';
+
+  @override
+  String get pageLayoutTitle => 'Mise en page';
+
+  @override
+  String get layoutBorders => 'Cadres et ornements';
+
+  @override
+  String get layoutMargins => 'Marges';
+
+  @override
+  String get layoutHeader => 'En-tête de sourate';
+
+  @override
+  String get layoutFooter => 'Numéro de page';
+
+  @override
+  String get pageColourLightOnly =>
+      'La couleur de page s’applique au thème clair. Les thèmes sombre et OLED ont leur propre palette de nuit.';
+
+  @override
+  String get featLayout =>
+      'Afficher ou masquer cadres, marges, en-tête de sourate et numéro de page';
+
+  @override
+  String get actNextPage => 'Page suivante';
+
+  @override
+  String get actPrevPage => 'Page précédente';
+
+  @override
+  String get actFirstPage => 'Première page';
+
+  @override
+  String get actLastPage => 'Dernière page';
+
+  @override
+  String get actNextSurah => 'Sourate suivante';
+
+  @override
+  String get actPrevSurah => 'Sourate précédente';
+
+  @override
+  String get actNextJuz => 'Juzʾ suivant';
+
+  @override
+  String get actPrevJuz => 'Juzʾ précédent';
+
+  @override
+  String get actGoToPage => 'Aller à la page';
+
+  @override
+  String get actZoomIn => 'Zoom avant';
+
+  @override
+  String get actZoomOut => 'Zoom arrière';
+
+  @override
+  String get actZoomReset => 'Réinitialiser le zoom';
+
+  @override
+  String get actToggleZoom => 'Mode zoom';
+
+  @override
+  String get actToggleBookmark => 'Marquer cette page';
+
+  @override
+  String get actCycleTheme => 'Changer de thème';
+
+  @override
+  String get actMenu => 'Menu';
+
+  @override
+  String get actDirection => 'Sens de défilement';
+
+  @override
+  String get actScrollMode => 'Mode défilement / balayage';
+
+  @override
+  String get groupNavigate => 'Navigation';
+
+  @override
+  String get groupZoom => 'Zoom';
+
+  @override
+  String get groupOpen => 'Ouvrir';
+
+  @override
+  String get groupView => 'Affichage';
+
+  @override
+  String get navShortcuts => 'Raccourcis';
+
+  @override
+  String get shortcutsTitle => 'Raccourcis clavier';
+
+  @override
+  String get shortcutsIntro =>
+      'Cliquez sur une touche pour la changer, ou sur + pour en ajouter une. Ctrl + molette (ou pincement du pavé tactile) zoome la page.';
+
+  @override
+  String get shortcutsResetAll => 'Tout réinitialiser';
+
+  @override
+  String get shortcutsAdd => 'Ajouter';
+
+  @override
+  String get shortcutsReset => 'Rétablir la valeur par défaut';
+
+  @override
+  String shortcutsConflict(String owner, String action) {
+    return 'Cette touche est utilisée par « $owner ». L’utiliser pour « $action » à la place ?';
+  }
+
+  @override
+  String get shortcutsReplace => 'Remplacer';
+
+  @override
+  String get shortcutsPressKeys =>
+      'Appuyez sur les touches souhaitées…\n(Échap pour annuler)';
+
+  @override
+  String get shortcutsHelpTitle => 'Raccourcis clavier';
+
+  @override
+  String get shortcutsCustomize => 'Personnaliser…';
+
+  @override
+  String goToPageHint(int max) {
+    return '1 – $max';
+  }
+
+  @override
+  String get goToPageGo => 'Aller';
 }

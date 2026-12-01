@@ -298,4 +298,144 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get juzIndexTitle => 'فهرس الأجزاء';
+
+  @override
+  String get themeSystem => 'النظام';
+
+  @override
+  String get navPageLayout => 'تخطيط الصفحة';
+
+  @override
+  String get pageLayoutTitle => 'تخطيط الصفحة';
+
+  @override
+  String get layoutBorders => 'الإطارات والزخارف';
+
+  @override
+  String get layoutMargins => 'الهوامش';
+
+  @override
+  String get layoutHeader => 'ترويسة السورة';
+
+  @override
+  String get layoutFooter => 'رقم الصفحة';
+
+  @override
+  String get pageColourLightOnly =>
+      'يُطبَّق لون الصفحة على السمة الفاتحة. تستخدم السمتان الداكنة وOLED ألوانهما الليلية.';
+
+  @override
+  String get featLayout =>
+      'إظهار أو إخفاء الإطارات والهوامش وترويسة السورة ورقم الصفحة';
+
+  @override
+  String get actNextPage => 'الصفحة التالية';
+
+  @override
+  String get actPrevPage => 'الصفحة السابقة';
+
+  @override
+  String get actFirstPage => 'الصفحة الأولى';
+
+  @override
+  String get actLastPage => 'الصفحة الأخيرة';
+
+  @override
+  String get actNextSurah => 'السورة التالية';
+
+  @override
+  String get actPrevSurah => 'السورة السابقة';
+
+  @override
+  String get actNextJuz => 'الجزء التالي';
+
+  @override
+  String get actPrevJuz => 'الجزء السابق';
+
+  @override
+  String get actGoToPage => 'الانتقال إلى صفحة';
+
+  @override
+  String get actZoomIn => 'تكبير';
+
+  @override
+  String get actZoomOut => 'تصغير';
+
+  @override
+  String get actZoomReset => 'إعادة ضبط التكبير';
+
+  @override
+  String get actToggleZoom => 'وضع التكبير';
+
+  @override
+  String get actToggleBookmark => 'وضع علامة على هذه الصفحة';
+
+  @override
+  String get actCycleTheme => 'تبديل السمة';
+
+  @override
+  String get actMenu => 'القائمة';
+
+  @override
+  String get actDirection => 'اتجاه التمرير';
+
+  @override
+  String get actScrollMode => 'وضع التمرير / السحب';
+
+  @override
+  String get groupNavigate => 'التنقل';
+
+  @override
+  String get groupZoom => 'التكبير';
+
+  @override
+  String get groupOpen => 'فتح';
+
+  @override
+  String get groupView => 'العرض';
+
+  @override
+  String get navShortcuts => 'الاختصارات';
+
+  @override
+  String get shortcutsTitle => 'اختصارات لوحة المفاتيح';
+
+  @override
+  String get shortcutsIntro =>
+      'انقر على مفتاح لتغييره، أو على + لإضافة آخر. Ctrl مع التمرير (أو القرص على لوحة اللمس) يكبّر الصفحة.';
+
+  @override
+  String get shortcutsResetAll => 'إعادة ضبط الكل';
+
+  @override
+  String get shortcutsAdd => 'إضافة';
+
+  @override
+  String get shortcutsReset => 'إعادة إلى الافتراضي';
+
+  @override
+  String shortcutsConflict(String owner, String action) {
+    return 'هذا المفتاح مستخدم لـ «$owner». هل تريد استخدامه لـ «$action» بدلًا من ذلك؟';
+  }
+
+  @override
+  String get shortcutsReplace => 'استبدال';
+
+  @override
+  String get shortcutsPressKeys =>
+      'اضغط المفاتيح التي تريد استخدامها…\n(Esc للإلغاء)';
+
+  @override
+  String get shortcutsHelpTitle => 'اختصارات لوحة المفاتيح';
+
+  @override
+  String get shortcutsCustomize => 'تخصيص…';
+
+  @override
+  String goToPageHint(int max) {
+    return '١ – $max';
+  }
+
+  @override
+  String get goToPageGo => 'انتقال';
 }

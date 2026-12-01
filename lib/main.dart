@@ -1,102 +1,94 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nigerian_mushaf_app/my_themes.dart';
-import 'package:nigerian_mushaf_app/pages/about_page.dart';
-import 'package:nigerian_mushaf_app/pages/index_pages/page_index_page.dart';
-import 'package:nigerian_mushaf_app/pages/index_pages/surah_index_page.dart';
-import 'package:nigerian_mushaf_app/pages/index_pages/verse_index_page.dart';
-import 'package:nigerian_mushaf_app/pages/index_pages/juz_index_page.dart';
-import 'package:nigerian_mushaf_app/loading_page.dart';
-import 'package:nigerian_mushaf_app/providers/shared_prefs_provider.dart';
-import 'package:nigerian_mushaf_app/providers/theme_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:nigerian_mushaf_app/l10n/app_localizations.dart';
-import 'package:nigerian_mushaf_app/providers/locale_provider.dart';
+import 'l10n/app_localizations.dart';
+import 'loading_page.dart';
+import 'pages/about_page.dart';
+import 'pages/index_pages.dart';
+import 'pages/shortcuts_page.dart';
+import 'state/app_state.dart';
+import 'ui/theme.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb) SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
-  // Immersive full-screen reading: hide the status and navigation bars
-  // (a swipe from the edge reveals them briefly, then they auto-hide).
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  final settings = await Settings.load();
+  final data = MushafData();
+  // Start decoding the atlas while the first frame (splash) is built.
+  data.loadAtlas(initialPage: settings.lastPage.value).ignore();
 
-  final prefs = await SharedPreferencesWithCache.create(
-    cacheOptions: SharedPreferencesWithCacheOptions(
-      allowList: sharedPrefsAllowList,
-    ),
-  );
-
-  runApp(
-    ProviderScope(
-      overrides: [sharedPrefsProv.overrideWithValue(prefs)],
-      child: const MyApp(),
-    ),
-  );
+  runApp(AppScope(
+    settings: settings,
+    reader: ReaderController(settings),
+    data: data,
+    child: const MushafApp(),
+  ));
 }
 
-class MyApp extends ConsumerWidget {
-  const MyApp({super.key});
+class MushafApp extends StatelessWidget {
+  const MushafApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final themeState = ref.watch(themeProvider);
-    final locale     = ref.watch(localeProvider);
-    final pageBg = MyThemes.pageBackgroundColor(
-      themeState.appTheme, themeState.pageColor,
-    );
-
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Nigerian Mushaf',
-      theme: MyThemes.themeFor(themeState.appTheme),
-
-      // Localizations — uncomment the AppLocalizations delegate once you run
-      // `flutter gen-l10n` (or `flutter pub run build_runner build`).
-      locale: locale,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [
-        Locale('en'),
-        Locale('ar'),
-        Locale('ha'), // Hausa
-        Locale('yo'), // Yoruba
-        Locale('ig'), // Igbo
-        Locale('fr'), // French (widely used in West Africa)
-      ],
-
-      home: Scaffold(
-        backgroundColor: pageBg,
-        body: const LoadingPage(),
-      ),
-      routes: {
-        '/surah_index_page': (_) => const SurahIndexPage(),
-        '/page_index_page':  (_) => const PageIndexPage(),
-        '/verse_index_page': (_) => const VerseIndexPage(),
-        '/about_page':       (_) => const AboutPage(),
-        '/juz_index_page':   (_) => const JuzIndexPage(),
+  Widget build(BuildContext context) {
+    final s = context.settings;
+    return ListenableBuilder(
+      listenable: Listenable.merge([s.theme, s.locale]),
+      builder: (context, _) {
+        final t = s.theme.value;
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
+          theme: AppThemes.light,
+          darkTheme: AppThemes.darkFor(t),
+          themeMode: switch (t) {
+            AppTheme.system => ThemeMode.system,
+            AppTheme.light => ThemeMode.light,
+            _ => ThemeMode.dark,
+          },
+          locale: s.locale.value,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) {
+            final dark = Theme.of(context).brightness == Brightness.dark;
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+                  .copyWith(statusBarColor: Colors.transparent),
+              child: child!,
+            );
+          },
+          home: const Material(type: MaterialType.transparency, child: LoadingPage()),
+          routes: {
+            '/surah_index_page': (_) => const SurahIndexPage(),
+            '/page_index_page': (_) => const PageIndexPage(),
+            '/verse_index_page': (_) => const VerseIndexPage(),
+            '/juz_index_page': (_) => const JuzIndexPage(),
+            '/about_page': (_) => const AboutPage(),
+            '/shortcuts_page': (_) => const ShortcutsPage(),
+          },
+          navigatorObservers: [if (!kIsWeb) ImmersiveObserver()],
+        );
       },
-      navigatorObservers: [ImmersiveObserver()],
     );
   }
 }
 
-/// Keeps the reader (home route) in immersive full-screen, but restores the
-/// system bars on pushed pages (index / about). Modal sheets and dialogs have
-/// no route name, so they're treated as part of the reader and stay immersive.
+/// Immersive full screen in the reader; system bars back on pushed pages.
+/// Sheets and dialogs have no route name, so they count as the reader.
 class ImmersiveObserver extends NavigatorObserver {
   void _apply(Route<dynamic>? route) {
     final name = route?.settings.name;
-    final readerActive = name == null || name == '/';
+    final reader = name == null || name == '/';
     SystemChrome.setEnabledSystemUIMode(
-      readerActive ? SystemUiMode.immersiveSticky : SystemUiMode.manual,
-      overlays: readerActive ? const [] : SystemUiOverlay.values,
+      reader ? SystemUiMode.immersiveSticky : SystemUiMode.manual,
+      overlays: reader ? const [] : SystemUiOverlay.values,
     );
   }
 

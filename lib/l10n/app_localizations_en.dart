@@ -60,16 +60,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navExitZoom => 'Exit\nZoom';
 
   @override
-  String get navBookmarks => 'Book\nmarks';
+  String get navBookmarks => 'Bookmarks';
 
   @override
-  String get navBrightness => 'Bright\nness';
+  String get navBrightness => 'Night Light';
 
   @override
   String get navJuzIndex => 'Juz';
 
   @override
-  String get navLanguage => 'Lang\nuage';
+  String get navLanguage => 'Language';
 
   @override
   String get languagePickerTitle => 'Language';
@@ -242,7 +242,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'The Nigerian Mushaf App presents all 604 pages of the Nigerian Mushaf as high-resolution page images, faithfully preserving the original colouring, rubrication, diacritics, and the distinctive Maghribi spelling and orthography of the Nigerian tradition. Each page is rendered as two layers — ink and coloured decoration — so themes such as Dark and OLED can recolour the text while leaving the decorative borders untouched.\n\nThe Nigerian Mushaf is one of the most widely used Quran manuscripts in West Africa. Its unique Maghribi script reflects centuries of West African Quranic scholarship and transmission.';
+      'The Nigerian Mushaf App presents all 604 pages of the Nigerian Mushaf, faithfully preserving the original colouring, rubrication, diacritics, and the distinctive Maghribi spelling and orthography of the Nigerian tradition. Every page is drawn from a compact sprite atlas, so the text stays crisp at any size and the Dark and OLED themes can recolour the page while keeping the red and green marks readable.\n\nThe Nigerian Mushaf is one of the most widely used Quran manuscripts in West Africa. Its unique Maghribi script reflects centuries of West African Quranic scholarship and transmission.';
 
   @override
   String get aboutCreditsBody =>
@@ -253,11 +253,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featImages =>
-      'Every page shown as a high-resolution image with separate ink and decoration layers';
+      'Every page drawn from a crisp sprite atlas, with night themes that keep the coloured marks';
 
   @override
   String get featThemes =>
-      'Themes: Light, White, Yellow Cream, Dark, OLED Black and Custom';
+      'Themes: System, Light, Dark and OLED Black, plus any page colour you like';
 
   @override
   String get featModes =>
@@ -301,4 +301,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get juzIndexTitle => 'Juz\' Index';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get navPageLayout => 'Page Layout';
+
+  @override
+  String get pageLayoutTitle => 'Page layout';
+
+  @override
+  String get layoutBorders => 'Borders & ornaments';
+
+  @override
+  String get layoutMargins => 'Margins';
+
+  @override
+  String get layoutHeader => 'Sūrah header';
+
+  @override
+  String get layoutFooter => 'Page number';
+
+  @override
+  String get pageColourLightOnly =>
+      'Page colour applies to the Light theme. Dark and OLED use their own night palette.';
+
+  @override
+  String get featLayout =>
+      'Show or hide borders, margins, the sūrah header and the page number';
+
+  @override
+  String get actNextPage => 'Next page';
+
+  @override
+  String get actPrevPage => 'Previous page';
+
+  @override
+  String get actFirstPage => 'First page';
+
+  @override
+  String get actLastPage => 'Last page';
+
+  @override
+  String get actNextSurah => 'Next sūrah';
+
+  @override
+  String get actPrevSurah => 'Previous sūrah';
+
+  @override
+  String get actNextJuz => 'Next juzʾ';
+
+  @override
+  String get actPrevJuz => 'Previous juzʾ';
+
+  @override
+  String get actGoToPage => 'Go to page';
+
+  @override
+  String get actZoomIn => 'Zoom in';
+
+  @override
+  String get actZoomOut => 'Zoom out';
+
+  @override
+  String get actZoomReset => 'Reset zoom';
+
+  @override
+  String get actToggleZoom => 'Zoom mode';
+
+  @override
+  String get actToggleBookmark => 'Bookmark this page';
+
+  @override
+  String get actCycleTheme => 'Switch theme';
+
+  @override
+  String get actMenu => 'Menu';
+
+  @override
+  String get actDirection => 'Scroll direction';
+
+  @override
+  String get actScrollMode => 'Scroll / swipe mode';
+
+  @override
+  String get groupNavigate => 'Navigate';
+
+  @override
+  String get groupZoom => 'Zoom';
+
+  @override
+  String get groupOpen => 'Open';
+
+  @override
+  String get groupView => 'View';
+
+  @override
+  String get navShortcuts => 'Shortcuts';
+
+  @override
+  String get shortcutsTitle => 'Keyboard shortcuts';
+
+  @override
+  String get shortcutsIntro =>
+      'Click a key to change it, or + to add another. Ctrl + scroll (or a trackpad pinch) zooms the page.';
+
+  @override
+  String get shortcutsResetAll => 'Reset all';
+
+  @override
+  String get shortcutsAdd => 'Add';
+
+  @override
+  String get shortcutsReset => 'Reset to default';
+
+  @override
+  String shortcutsConflict(String owner, String action) {
+    return 'This key is used by “$owner”. Use it for “$action” instead?';
+  }
+
+  @override
+  String get shortcutsReplace => 'Replace';
+
+  @override
+  String get shortcutsPressKeys =>
+      'Press the keys you want to use…\n(Esc to cancel)';
+
+  @override
+  String get shortcutsHelpTitle => 'Keyboard shortcuts';
+
+  @override
+  String get shortcutsCustomize => 'Customise…';
+
+  @override
+  String goToPageHint(int max) {
+    return '1 – $max';
+  }
+
+  @override
+  String get goToPageGo => 'Go';
 }

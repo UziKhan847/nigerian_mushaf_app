@@ -1,114 +1,149 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nigerian_mushaf_app/mushaf/mushaf_list_view_builder.dart';
-import 'package:nigerian_mushaf_app/providers/mushaf_page_index_provider.dart';
-import 'package:nigerian_mushaf_app/providers/mushaf_surah_index_provider.dart';
-import 'package:nigerian_mushaf_app/providers/mushaf_verses_data_provider.dart';
-import 'package:nigerian_mushaf_app/providers/mushaf_pages_header_provider.dart';
-import 'package:nigerian_mushaf_app/providers/mushaf_pages_text_provider.dart';
 
-class LoadingPage extends ConsumerStatefulWidget {
+import 'l10n/app_localizations.dart';
+import 'mushaf/reader.dart';
+import 'state/app_state.dart';
+import 'ui/heritage.dart';
+import 'ui/icons/heritage_icons.dart';
+
+/// Shows the animated star while the atlas and the current page's chunk load
+/// (nothing else blocks), then cross-fades into the reader. Verse text loads
+/// in the background afterwards.
+class LoadingPage extends StatefulWidget {
   const LoadingPage({super.key});
-
   @override
-  ConsumerState<LoadingPage> createState() => _LoadingPageState();
+  State<LoadingPage> createState() => _LoadingPageState();
 }
 
-class _LoadingPageState extends ConsumerState<LoadingPage> {
-  Future<void>? _loadFuture;
+class _LoadingPageState extends State<LoadingPage> {
+  late final Future<void> _load = _start();
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _loadFuture ??= _loadSequentially();
-  }
-
-  /// Load the four CORE providers in strict order.
-  ///
-  /// mushafPgHeaderProvider is intentionally excluded from this chain.
-  /// In the original app it was never pre-loaded — it starts lazily when the
-  /// first MushafPage widget builds its header bar.  Blocking on it here
-  /// caused the loading screen to hang indefinitely.
-  Future<void> _loadSequentially() async {
-    // 1. Raw verse data — everything else depends on this.
-    await ref.read(mushafVersesDataProvider.future);
-
-    // 2. Page text strings (depends on verses).
-    await ref.read(mushafPgsTextProvider.future);
-
-    // 3. Navigation indices (both depend on verses).
-    await ref.read(mushafSurahIndexProvider.future);
-    await ref.read(mushafPageIndexProvider.future);
-
-    // Kick off the header provider in the background so it is warm by the
-    // time the first page is rendered, but do NOT await it.
-    ref.read(mushafPgHeaderProvider);
+  Future<void> _start() async {
+    final app = context.app;
+    await app.data.loadAtlas(initialPage: app.settings.lastPage.value);
+    // Warm the verse text for search / indexes once the reader is up.
+    WidgetsBinding.instance.addPostFrameCallback((_) => app.data.verses);
   }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<void>(
-      future: _loadFuture,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return _ErrorView(error: snapshot.error.toString());
+      future: _load,
+      builder: (context, snap) {
+        final Widget child;
+        if (snap.hasError) {
+          child = _ErrorView(error: '${snap.error}');
+        } else if (snap.connectionState == ConnectionState.done) {
+          child = const MushafReader();
+        } else {
+          child = const SplashView();
         }
-        if (snapshot.connectionState == ConnectionState.done) {
-          return const MushafListViewBuilder();
-        }
-        return const _SplashView();
+        return AnimatedSwitcher(
+          duration: motion(context, 450),
+          switchInCurve: Curves.easeOut,
+          child: KeyedSubtree(key: ValueKey(child.runtimeType), child: child),
+        );
       },
     );
   }
 }
 
-// ── Splash ──────────────────────────────────────────────────────────────────
+class SplashView extends StatefulWidget {
+  const SplashView({super.key});
+  @override
+  State<SplashView> createState() => _SplashViewState();
+}
 
-class _SplashView extends StatelessWidget {
-  const _SplashView();
+class _SplashViewState extends State<SplashView> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      reduceMotion(context) ? _c.value = 1 : _c.repeat();
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.menu_book_rounded, size: 72, color: cs.primary),
-          const SizedBox(height: 24),
-          Text(
-            'المصحف النيجيري',
-            style: TextStyle(
-              fontFamily: 'Nigerian',
-              fontSize: 28,
-              color: cs.primary,
-            ),
-            textDirection: TextDirection.rtl,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Nigerian Mushaf',
-            style: TextStyle(
-              fontSize: 16,
-              color: cs.onSurface.withAlpha(160),
+    final l = AppLocalizations.of(context);
+    return ColoredBox(
+      color: cs.surface,
+      child: Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          AnimatedBuilder(
+            animation: _c,
+            builder: (_, _) => CustomPaint(
+              size: const Size.square(96),
+              painter: _StarDrawPainter(_c.value, cs.primary, cs.tertiary),
             ),
           ),
-          const SizedBox(height: 40),
-          SizedBox(
-            width: 120,
-            child: LinearProgressIndicator(
-              color: cs.primary,
-              backgroundColor: cs.primary.withAlpha(40),
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-        ],
+          const SizedBox(height: 26),
+          Text('المصحف النيجيري',
+              textDirection: TextDirection.rtl,
+              style: TextStyle(fontFamily: 'Ruwudu', fontSize: 30, fontWeight: FontWeight.w700, color: cs.primary)),
+          const SizedBox(height: 6),
+          Text(l.appTitle, style: TextStyle(fontSize: 16, color: cs.onSurfaceVariant)),
+          const SizedBox(height: 18),
+          const SizedBox(width: 160, child: ZigzagDivider(height: 8)),
+        ]),
       ),
     );
   }
 }
 
-// ── Error ────────────────────────────────────────────────────────────────────
+/// Traces the eight-point star, fills it, then fades — on a loop.
+class _StarDrawPainter extends CustomPainter {
+  _StarDrawPainter(this.t, this.line, this.accent);
+  final double t;
+  final Color line, accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+    final star = starPath(c, r);
+    final draw = (t / 0.6).clamp(0.0, 1.0);
+    final fill = ((t - 0.45) / 0.3).clamp(0.0, 1.0) * (1 - ((t - 0.85) / 0.15).clamp(0.0, 1.0));
+
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(t * math.pi / 4);
+    canvas.translate(-c.dx, -c.dy);
+    if (fill > 0) {
+      canvas.drawPath(star, Paint()..color = accent.withValues(alpha: 0.25 * fill));
+    }
+    final stroke = Paint()
+      ..color = line
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    for (final ui.PathMetric m in star.computeMetrics()) {
+      canvas.drawPath(m.extractPath(0, m.length * draw), stroke);
+    }
+    final inner = starPath(c, r * 0.55);
+    for (final ui.PathMetric m in inner.computeMetrics()) {
+      canvas.drawPath(m.extractPath(0, m.length * draw), stroke..strokeWidth = 1.4..color = accent);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_StarDrawPainter old) => old.t != t || old.line != line;
+}
 
 class _ErrorView extends StatelessWidget {
   const _ErrorView({required this.error});
@@ -116,25 +151,20 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.error_outline, size: 56, color: Colors.red),
+    final cs = Theme.of(context).colorScheme;
+    return ColoredBox(
+      color: cs.surface,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            HIcon(HIcons.warning, size: 56, color: cs.error),
             const SizedBox(height: 16),
-            const Text(
-              'Failed to load Mushaf data',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
+            Text(AppLocalizations.of(context).loadingFailed,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            Text(
-              error,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: Colors.grey),
-            ),
-          ],
+            Text(error, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
+          ]),
         ),
       ),
     );

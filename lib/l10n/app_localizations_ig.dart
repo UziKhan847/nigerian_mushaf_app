@@ -303,4 +303,142 @@ class AppLocalizationsIg extends AppLocalizations {
 
   @override
   String get juzIndexTitle => 'Ndepụta Juzʾ';
+
+  @override
+  String get themeSystem => 'Nke ngwaọrụ';
+
+  @override
+  String get navPageLayout => 'Nhazi ibe';
+
+  @override
+  String get pageLayoutTitle => 'Nhazi ibe';
+
+  @override
+  String get layoutBorders => 'Ókè na ịchọ mma';
+
+  @override
+  String get layoutMargins => 'Akụkụ ibe';
+
+  @override
+  String get layoutHeader => 'Isi sūrah';
+
+  @override
+  String get layoutFooter => 'Nọmba ibe';
+
+  @override
+  String get pageColourLightOnly => 'Agba ibe na-arụ ọrụ naanị n’ụdị Ìhè.';
+
+  @override
+  String get featLayout =>
+      'Gosi ma ọ bụ zoo ókè, akụkụ, isi sūrah na nọmba ibe';
+
+  @override
+  String get actNextPage => 'Ibe na-esote';
+
+  @override
+  String get actPrevPage => 'Ibe gara aga';
+
+  @override
+  String get actFirstPage => 'Ibe mbụ';
+
+  @override
+  String get actLastPage => 'Ibe ikpeazụ';
+
+  @override
+  String get actNextSurah => 'Sūrah na-esote';
+
+  @override
+  String get actPrevSurah => 'Sūrah gara aga';
+
+  @override
+  String get actNextJuz => 'Juzʾ na-esote';
+
+  @override
+  String get actPrevJuz => 'Juzʾ gara aga';
+
+  @override
+  String get actGoToPage => 'Gaa n’ibe';
+
+  @override
+  String get actZoomIn => 'Mee ka ọ buo ibu';
+
+  @override
+  String get actZoomOut => 'Mee ka ọ dị nta';
+
+  @override
+  String get actZoomReset => 'Weghachi nha';
+
+  @override
+  String get actToggleZoom => 'Ụdị mmebu';
+
+  @override
+  String get actToggleBookmark => 'Kaa ibe a akara';
+
+  @override
+  String get actCycleTheme => 'Gbanwee ụdị';
+
+  @override
+  String get actMenu => 'Menu';
+
+  @override
+  String get actDirection => 'Ụzọ ịpịgharị';
+
+  @override
+  String get actScrollMode => 'Ụdị ịpịgharị / ịhapụ';
+
+  @override
+  String get groupNavigate => 'Njegharị';
+
+  @override
+  String get groupZoom => 'Mmebu';
+
+  @override
+  String get groupOpen => 'Mepee';
+
+  @override
+  String get groupView => 'Nlele';
+
+  @override
+  String get navShortcuts => 'Ụzọ mkpirisi';
+
+  @override
+  String get shortcutsTitle => 'Ụzọ mkpirisi kiibọọdụ';
+
+  @override
+  String get shortcutsIntro =>
+      'Pịa igodo iji gbanwee ya, ma ọ bụ + iji tinye ọzọ. Ctrl na ịpịgharị na-eme ka ibe buo ibu.';
+
+  @override
+  String get shortcutsResetAll => 'Weghachi ha niile';
+
+  @override
+  String get shortcutsAdd => 'Tinye';
+
+  @override
+  String get shortcutsReset => 'Weghachi nke mbụ';
+
+  @override
+  String shortcutsConflict(String owner, String action) {
+    return '“$owner” na-eji igodo a. Jiri ya maka “$action” kama?';
+  }
+
+  @override
+  String get shortcutsReplace => 'Dochie';
+
+  @override
+  String get shortcutsPressKeys => 'Pịa igodo ị chọrọ iji…\n(Esc iji kagbuo)';
+
+  @override
+  String get shortcutsHelpTitle => 'Ụzọ mkpirisi kiibọọdụ';
+
+  @override
+  String get shortcutsCustomize => 'Hazie…';
+
+  @override
+  String goToPageHint(int max) {
+    return '1 – $max';
+  }
+
+  @override
+  String get goToPageGo => 'Gaa';
 }

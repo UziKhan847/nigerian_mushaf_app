@@ -1,38 +1,64 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="The Nigerian Mushaf — all 604 pages, with search, indexes, bookmarks and night themes.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F4EEE2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#10131F" media="(prefers-color-scheme: dark)">
 
-  <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="nigerian_mushaf_app">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nigerian Mushaf">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>nigerian_mushaf_app</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <title>Nigerian Mushaf · المصحف النيجيري</title>
+
+  <style>
+    :root { --bg: #F4EEE2; --fg: #23305E; --accent: #C7782A; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #10131F; --fg: #E39B4C; --accent: #E39B4C; }
+    }
+    html, body { margin: 0; height: 100%; background: var(--bg); }
+    #splash {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 22px;
+      transition: opacity .4s ease;
+      font-family: system-ui, sans-serif; color: var(--fg);
+    }
+    #splash svg { width: 96px; height: 96px; animation: spin 6s linear infinite; }
+    #splash path { fill: none; stroke: var(--fg); stroke-width: 2.4; stroke-linejoin: round;
+      stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw 1.8s ease-in-out infinite; }
+    #splash path.inner { stroke: var(--accent); stroke-width: 1.4; }
+    #splash .title { font-size: 28px; font-weight: 700; direction: rtl; }
+    @keyframes draw { 0% { stroke-dashoffset: 400 } 60%,100% { stroke-dashoffset: 0 } }
+    @keyframes spin { to { transform: rotate(360deg) } }
+    @media (prefers-reduced-motion: reduce) {
+      #splash svg, #splash path { animation: none; stroke-dashoffset: 0; }
+    }
+  </style>
 </head>
 <body>
+  <div id="splash" aria-label="Loading">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <!-- eight-point star (tambari), as in the app splash -->
+      <path d="M50 2 L59.4 27.4 L83.9 16.1 L72.6 40.6 L98 50 L72.6 59.4 L83.9 83.9 L59.4 72.6 L50 98 L40.6 72.6 L16.1 83.9 L27.4 59.4 L2 50 L27.4 40.6 L16.1 16.1 L40.6 27.4 Z"/>
+      <path class="inner" d="M50 23.6 L55.2 37.5 L68.7 31.3 L62.5 44.8 L76.4 50 L62.5 55.2 L68.7 68.7 L55.2 62.5 L50 76.4 L44.8 62.5 L31.3 68.7 L37.5 55.2 L23.6 50 L37.5 44.8 L31.3 31.3 L44.8 37.5 Z"/>
+    </svg>
+    <div class="title">المصحف النيجيري</div>
+  </div>
+  <script>
+    // Fade the HTML splash out once Flutter paints its first frame.
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('splash');
+      if (!s) return;
+      s.style.opacity = '0';
+      setTimeout(function () { s.remove(); }, 450);
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

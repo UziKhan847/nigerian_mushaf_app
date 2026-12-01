@@ -1,357 +1,284 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nigerian_mushaf_app/my_themes.dart';
-import 'package:nigerian_mushaf_app/providers/is_zoomed_provider.dart';
-import 'package:nigerian_mushaf_app/data/mushaf_index_data.dart';
-import 'package:nigerian_mushaf_app/providers/theme_provider.dart';
 
-const double _kImageW      = 1930;
-const double _kImageH      = 2480;
-const double _kImageAspect = _kImageW / _kImageH;
+import '../state/app_state.dart';
+import '../ui/heritage.dart';
+import '../ui/icons/heritage_icons.dart';
+import '../ui/theme.dart';
+import 'render/atlas_format.dart';
+import 'render/page_painter.dart';
+import 'render/page_palette.dart';
 
-/// Shared mushaf page-header height, used by the page layout and the
-/// landscape-vertical ListView itemExtent so they stay in sync.
-const double kMushafHeaderHeight = 32.0;
-
-class MushafPage extends ConsumerStatefulWidget {
-  const MushafPage({
+/// Page look shared by every visible page: animated palette and view box,
+/// plus the layer mask. Provided once by [PageStyleScope] so theme or toggle
+/// changes animate in one place.
+class PageStyle extends InheritedWidget {
+  const PageStyle({
     super.key,
-    required this.index,
-    this.landscapeZoom      = false,
-    this.ninetyPercentWidth = false,
+    required this.palette,
+    required this.viewBox,
+    required this.aspect,
+    required this.mask,
+    required super.child,
   });
-  final int index;
-  final bool landscapeZoom;
-  final bool ninetyPercentWidth;
+
+  final PagePalette palette;
+
+  /// Animated view box in page units.
+  final Rect viewBox;
+
+  /// Width / height of the *target* view box — layouts use this so they
+  /// settle immediately while the painter animates.
+  final double aspect;
+  final LayerMask mask;
+
+  static PageStyle of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PageStyle>()!;
 
   @override
-  ConsumerState<MushafPage> createState() => _MushafPageState();
+  bool updateShouldNotify(PageStyle old) =>
+      old.palette != palette ||
+      old.viewBox != viewBox ||
+      old.aspect != aspect ||
+      old.mask != mask;
 }
 
-class _MushafPageState extends ConsumerState<MushafPage> {
-  final _transformCtrl = TransformationController();
+class _PaletteTween extends Tween<PagePalette> {
+  _PaletteTween({super.end});
+  @override
+  PagePalette lerp(double t) => PagePalette.lerp(begin!, end!, t);
+}
+
+/// Listens to theme, page colour and layout toggles and provides an
+/// animated [PageStyle] below it.
+class PageStyleScope extends StatelessWidget {
+  const PageStyleScope({super.key, required this.child});
+  final Widget child;
 
   @override
-  void dispose() {
-    _transformCtrl.dispose();
-    super.dispose();
-  }
-
-  void _resetZoom() => _transformCtrl.value = Matrix4.identity();
-
-  /// Target decode width in physical pixels. The source PNGs are 1930 px wide
-  /// but render into roughly the screen width, so decoding at screen-width ×
-  /// devicePixelRatio (capped at the source width) cuts memory dramatically on
-  /// phones without any visible quality loss. Computed from MediaQuery so the
-  /// display and precache cache keys match (precache stays effective).
-  int _decodeWidth(BuildContext context) {
-    final mq = MediaQuery.of(context);
-    final px = (mq.size.width * mq.devicePixelRatio).round();
-    return px.clamp(1, _kImageW.toInt());
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Precache adjacent pages so a swipe doesn't flash the loading spinner.
-    _precache(widget.index - 1);
-    _precache(widget.index + 1);
-  }
-
-  void _precache(int i) {
-    if (i < 0 || i >= 604) return;
-    final n = i + 1;
-    final w = _decodeWidth(context);
-    // ResizeImage with the same width as the displayed Image.asset(cacheWidth:)
-    // so both share one cache entry.
-    precacheImage(
-        ResizeImage(AssetImage('assets/pages/content/$n.png'), width: w), context);
-    precacheImage(
-        ResizeImage(AssetImage('assets/pages/borders/$n.png'), width: w), context);
-  }
-
-  // ── Two-layer image ────────────────────────────────────────────────────────
-  Widget _layeredImage(ThemeState ts, double w, double h) {
-    final n       = widget.index + 1;
-    final filter  = MyThemes.pageColorFilter(ts.appTheme, ts.pageColor);
-    final decodeW = _decodeWidth(context);
-
-    Widget content = Image.asset('assets/pages/content/$n.png',
-        fit: BoxFit.fill, filterQuality: FilterQuality.medium,
-        cacheWidth: decodeW, frameBuilder: _frameBuilder);
-    if (filter != null) content = ColorFiltered(colorFilter: filter, child: content);
-
-    final border = Image.asset('assets/pages/borders/$n.png',
-        fit: BoxFit.fill, filterQuality: FilterQuality.medium,
-        cacheWidth: decodeW);
-
-    return SizedBox(
-      width: w, height: h,
-      child: Stack(fit: StackFit.expand, children: [content, border]),
+  Widget build(BuildContext context) {
+    final app = context.app;
+    final s = app.settings;
+    final sheet = app.data.atlas.sheet;
+    final platform = MediaQuery.platformBrightnessOf(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge([s.theme, s.pageColor, s.visibility]),
+      builder: (context, _) {
+        final resolved = AppThemes.resolve(s.theme.value, platform);
+        final palette = AppThemes.pagePalette(resolved, s.pageColor.value);
+        final vis = s.visibility.value;
+        final box = vis.viewBox(sheet);
+        final d = motion(context, 320);
+        return TweenAnimationBuilder<PagePalette>(
+          tween: _PaletteTween(end: palette),
+          duration: d,
+          curve: Curves.easeInOut,
+          builder: (context, pal, _) => TweenAnimationBuilder<Rect?>(
+            tween: RectTween(end: box),
+            duration: d,
+            curve: Curves.easeInOutCubic,
+            builder: (context, vb, _) => PageStyle(
+              palette: pal,
+              viewBox: vb ?? box,
+              aspect: box.width / box.height,
+              mask: vis.mask,
+              child: child,
+            ),
+          ),
+        );
+      },
     );
   }
+}
 
-  static Widget _frameBuilder(BuildContext c, Widget child, int? f, bool s) {
-    if (s || f != null) return child;
-    return const Center(child: CircularProgressIndicator(strokeWidth: 1.5));
+/// One page, painted with drawRawAtlas. Sizes itself to its parent; give it
+/// the [PageStyle.aspect] (see [FittedPage]).
+class PageCanvas extends StatefulWidget {
+  const PageCanvas({super.key, required this.index});
+  final int index;
+
+  @override
+  State<PageCanvas> createState() => _PageCanvasState();
+}
+
+class _PageCanvasState extends State<PageCanvas> {
+  bool _waited = false;
+
+  @override
+  void initState() {
+    super.initState();
+    context.app.data.atlas.prefetch(widget.index);
   }
 
   @override
   Widget build(BuildContext context) {
-    final ts       = ref.watch(themeProvider);
-    final zoomMode = ref.watch(isZoomedInProvider);
-    final bgColor  = MyThemes.pageBackgroundColor(ts.appTheme, ts.pageColor);
+    final app = context.app;
+    final atlas = app.data.atlas;
+    final style = PageStyle.of(context);
 
-    // When zoom mode is deactivated externally (button / double-tap on another
-    // page), reset this page's transform back to identity.
-    ref.listen(isZoomedInProvider, (_, active) {
-      if (!active) _resetZoom();
-    });
+    final page = ValueListenableBuilder<int>(
+      valueListenable: atlas.revision,
+      builder: (context, _, _) {
+        final g = atlas.pageSync(widget.index, style.mask);
+        if (g == null) _waited = true;
+        Widget paint(double opacity) => CustomPaint(
+              size: Size.infinite,
+              isComplex: true,
+              willChange: false,
+              painter: PagePainter(
+                atlas: atlas.image,
+                geometry: g,
+                palette: style.palette,
+                viewBox: style.viewBox,
+                opacity: opacity,
+              ),
+            );
+        if (g != null && _waited) {
+          return TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: motion(context, 180),
+            builder: (_, o, _) => paint(o),
+          );
+        }
+        return paint(1);
+      },
+    );
 
-    return Container(
-      color: bgColor,
-      child: LayoutBuilder(
-        builder: (_, c) {
-          final W = c.maxWidth, H = c.maxHeight;
-          const hH = kMushafHeaderHeight;
+    return RepaintBoundary(
+      child: Stack(fit: StackFit.expand, children: [
+        page,
+        _BookmarkRibbon(index: widget.index),
+      ]),
+    );
+  }
+}
 
-          double imgW, imgH;
-          if (widget.landscapeZoom || widget.ninetyPercentWidth) {
-            imgW = W * 0.90;
-            imgH = imgW / _kImageAspect;
-          } else {
-            final availH = H - hH;
-            if (availH > 0 && W > 0) {
-              if (W / availH > _kImageAspect) { imgH = availH; imgW = availH * _kImageAspect; }
-              else                            { imgW = W;      imgH = W / _kImageAspect; }
-            } else {
-              imgW = W; imgH = W / _kImageAspect;
-            }
-          }
+class _BookmarkRibbon extends StatelessWidget {
+  const _BookmarkRibbon({required this.index});
+  final int index;
 
-          final image = _layeredImage(ts, imgW, imgH);
-          final header =
-              _MushafPageHeaderBar(index: widget.index, themeState: ts, imageWidth: imgW);
-
-          // Zoom mode (activated via the Zoom nav item only): header stays
-          // fixed on top, the image below is pinch/Ctrl-scroll zoomable. The
-          // outer scroll is already locked by the view builder, so the
-          // InteractiveViewer owns all gestures; double-tap resets + exits.
-          if (zoomMode) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                header,
-                Expanded(
-                  child: GestureDetector(
-                    onDoubleTap: () {
-                      _resetZoom();
-                      ref.read(isZoomedInProvider.notifier).setZoomed(false);
-                    },
-                    child: InteractiveViewer(
-                      transformationController: _transformCtrl,
-                      minScale: 1.0,
-                      maxScale: 5.0,
-                      panEnabled: true,
-                      boundaryMargin: EdgeInsets.zero,
-                      child: Center(child: image),
-                    ),
-                  ),
+  @override
+  Widget build(BuildContext context) {
+    final s = context.settings;
+    return LayoutBuilder(builder: (context, c) {
+      final size = (c.maxWidth * 0.055).clamp(14.0, 30.0);
+      return ValueListenableBuilder<List<int>>(
+        valueListenable: s.bookmarks,
+        builder: (context, marks, _) {
+          final on = marks.contains(index);
+          final d = motion(context, 320);
+          return Align(
+            alignment: const Alignment(0.86, -1),
+            child: IgnorePointer(
+              child: AnimatedSlide(
+                duration: d,
+                curve: on ? Curves.easeOutBack : Curves.easeIn,
+                offset: on ? Offset.zero : const Offset(0, -1.1),
+                child: AnimatedOpacity(
+                  duration: d,
+                  opacity: on ? 1 : 0,
+                  child: HIcon(HIcons.bookmarkFilled,
+                      size: size * 1.4, color: Heritage.ochre),
                 ),
-              ],
-            );
-          }
-
-          // Landscape-horizontal: header fixed, tall 90 %-width image scrolls
-          // vertically inside (outer PageView scrolls horizontally).
-          if (widget.landscapeZoom) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                header,
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Center(child: image),
-                  ),
-                ),
-              ],
-            );
-          }
-
-          // ListView tall-item mode: header + image fill the fixed itemExtent.
-          if (widget.ninetyPercentWidth) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [header, image],
-            );
-          }
-
-          // Normal fit: the header sits DIRECTLY above the image and the whole
-          // block is centred — so the header is never pinned to the screen top.
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [header, image],
+              ),
             ),
           );
         },
+      );
+    });
+  }
+}
+
+/// Fits a page of aspect [PageStyle.aspect] inside the available space.
+class FittedPage extends StatelessWidget {
+  const FittedPage({
+    super.key,
+    required this.index,
+    this.alignment = Alignment.center,
+  });
+  final int index;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = PageStyle.of(context);
+    return Align(
+      alignment: alignment,
+      child: AspectRatio(
+        aspectRatio: style.aspect,
+        child: PageCanvas(index: index),
       ),
     );
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// LandscapeVerticalPage — landscape + vertical + SWIPE mode.
-// The page is zoomed (90 % width, taller than the screen) and scrolls inside
-// its own SingleChildScrollView. Overscrolling past the bottom advances to the
-// next page; past the top goes to the previous page (the host animates the
-// outer PageView). This is the per-page "scroll then swipe" behaviour.
-// ─────────────────────────────────────────────────────────────────────────────
-
-class LandscapeVerticalPage extends StatefulWidget {
-  const LandscapeVerticalPage({
-    super.key,
-    required this.index,
-    required this.onPrevPage,
-    required this.onNextPage,
-  });
+/// A page at 90 % of the width, taller than the screen, scrolling inside
+/// itself. When [onPrev]/[onNext] are given, over-scrolling past an end
+/// moves to the neighbouring page ("scroll then swipe").
+class WidePage extends StatefulWidget {
+  const WidePage({super.key, required this.index, this.onPrev, this.onNext});
   final int index;
-  final VoidCallback onPrevPage, onNextPage;
+  final VoidCallback? onPrev, onNext;
 
   @override
-  State<LandscapeVerticalPage> createState() => _LVPState();
+  State<WidePage> createState() => _WidePageState();
 }
 
-class _LVPState extends State<LandscapeVerticalPage> {
+class _WidePageState extends State<WidePage> {
   final _sc = ScrollController();
   bool _lock = false;
 
   @override
-  void dispose() { _sc.dispose(); super.dispose(); }
+  void dispose() {
+    _sc.dispose();
+    super.dispose();
+  }
 
-  void _onUpdate(ScrollUpdateNotification n) {
-    if (_lock) return;
+  bool _onScroll(ScrollUpdateNotification n) {
+    if (_lock || widget.onNext == null) return false;
     final px = n.metrics.pixels, max = n.metrics.maxScrollExtent;
     if (px < -55) {
-      _trigger(widget.onPrevPage);
+      _trigger(widget.onPrev!);
     } else if (max > 0 && px > max + 55) {
-      _trigger(widget.onNextPage);
+      _trigger(widget.onNext!);
     }
+    return false;
   }
 
   void _trigger(VoidCallback nav) {
     _lock = true;
-    _sc.jumpTo(_sc.position.pixels.clamp(0.0, _sc.position.maxScrollExtent));
     nav();
-    Future.delayed(const Duration(milliseconds: 600),
-        () { if (mounted) _lock = false; });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final mq   = MediaQuery.of(context);
-    final imgW = mq.size.width * 0.90;
-    final imgH = imgW / _kImageAspect;
-    final decodeW =
-        (mq.size.width * mq.devicePixelRatio).round().clamp(1, _kImageW.toInt());
-
-    return Consumer(builder: (_, ref, _) {
-      final ts      = ref.watch(themeProvider);
-      final bgColor = MyThemes.pageBackgroundColor(ts.appTheme, ts.pageColor);
-      final filter  = MyThemes.pageColorFilter(ts.appTheme, ts.pageColor);
-      final n = widget.index + 1;
-
-      Widget content = Image.asset('assets/pages/content/$n.png',
-          fit: BoxFit.fill, filterQuality: FilterQuality.medium, cacheWidth: decodeW);
-      if (filter != null) content = ColorFiltered(colorFilter: filter, child: content);
-      final border = Image.asset('assets/pages/borders/$n.png',
-          fit: BoxFit.fill, filterQuality: FilterQuality.medium, cacheWidth: decodeW);
-
-      final pageImage = SizedBox(
-        width: imgW, height: imgH,
-        child: Stack(fit: StackFit.expand, children: [content, border]),
-      );
-
-      return Container(
-        color: bgColor,
-        child: Column(children: [
-          _MushafPageHeaderBar(index: widget.index, themeState: ts, imageWidth: imgW),
-          Expanded(
-            child: NotificationListener<ScrollUpdateNotification>(
-              onNotification: (n) { _onUpdate(n); return false; },
-              child: SingleChildScrollView(
-                controller: _sc,
-                physics: const BouncingScrollPhysics(),
-                child: Center(child: pageImage),
-              ),
-            ),
-          ),
-        ]),
-      );
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted) _lock = false;
     });
   }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Header: Surah name (left) + Juz number (right), both Arabic, Ruwudu font.
-//   left  → سُورَة <arabic surah name>
-//   right → جُزْء <arabic-indic juz number>
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _MushafPageHeaderBar extends StatelessWidget {
-  const _MushafPageHeaderBar({
-    required this.index,
-    required this.themeState,
-    required this.imageWidth,
-  });
-  final int index;
-  final ThemeState themeState;
-  final double imageWidth;
 
   @override
   Widget build(BuildContext context) {
-    final page  = index + 1;
-    final surah = surahNameArForPage(page);
-    final juz   = juzForPage(page);
-    final ink   = MyThemes.pageHeaderInkColor(
-        themeState.appTheme, themeState.pageColor);
-
-    // Scale the font with the page width so dual-page (narrow) spreads don't
-    // get an oversized header relative to the small pages.
-    final fontSize = (imageWidth * 0.042).clamp(10.0, 17.0);
-    final style = TextStyle(
-      fontFamily: 'Ruwudu',
-      fontSize: fontSize,
-      color: ink,
-      fontWeight: FontWeight.w700,
-      height: 1.0,
-    );
-
-    return SizedBox(
-      height: kMushafHeaderHeight,
-      child: Center(
-        child: SizedBox(
-          width: imageWidth * 0.92,
-          child: Stack(alignment: Alignment.center, children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text('سُورَة $surah',
-                  textDirection: TextDirection.rtl,
-                  style: style,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
+    final style = PageStyle.of(context);
+    final reader = context.app.reader;
+    return LayoutBuilder(builder: (context, c) {
+      final w = c.maxWidth * 0.9;
+      return NotificationListener<ScrollUpdateNotification>(
+        onNotification: _onScroll,
+        // Locked while zoomed or while Ctrl/⌘ is held (Ctrl+wheel zooms).
+        child: ListenableBuilder(
+          listenable: Listenable.merge([reader.zoomed, reader.modifierHeld]),
+          builder: (context, child) => SingleChildScrollView(
+            controller: _sc,
+            physics: reader.zoomed.value || reader.modifierHeld.value
+                ? const NeverScrollableScrollPhysics()
+                : const BouncingScrollPhysics(),
+            child: child,
+          ),
+          child: Center(
+            child: SizedBox(
+              width: w,
+              height: w / style.aspect,
+              child: PageCanvas(index: widget.index),
             ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text('جُزْء ${toArabicDigits(juz)}',
-                  textDirection: TextDirection.rtl,
-                  style: style,
-                  maxLines: 1),
-            ),
-          ]),
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
 }

@@ -43,8 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
-/lib/mushaf/mushaf_verses_data_models/mushaf_verse.g.dart
-/lib/mushaf/mushaf_verses_data_models/mushaf_verses_data.g.dart
-/lib/mushaf/mushaf_verses_data_models/mushaf_verse.g.dart
 /fonts
 /assets
+
+# macOS zip residue
+__MACOSX/
+
+# Source archive for the page atlas (regenerate assets/mushaf with
+# `dart run tool/build_mushaf_assets.dart <unzipped folder>`); too big for git
+/docs/*.zip

@@ -1,12 +1,11 @@
 {
-    "name": "nigerian_mushaf_app",
-    "short_name": "nigerian_mushaf_app",
+    "name": "Nigerian Mushaf",
+    "short_name": "Mushaf",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F4EEE2",
+    "theme_color": "#23305E",
+    "description": "The Nigerian Mushaf — all 604 pages, with search, indexes, bookmarks and night themes.",
     "prefer_related_applications": false,
     "icons": [
         {

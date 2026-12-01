@@ -301,4 +301,143 @@ class AppLocalizationsYo extends AppLocalizations {
 
   @override
   String get juzIndexTitle => 'Àtọ́ka Juzʾ';
+
+  @override
+  String get themeSystem => 'Ti ẹ̀rọ';
+
+  @override
+  String get navPageLayout => 'Ìtò ojú-ìwé';
+
+  @override
+  String get pageLayoutTitle => 'Ìtò ojú-ìwé';
+
+  @override
+  String get layoutBorders => 'Ààlà àti ọ̀ṣọ́';
+
+  @override
+  String get layoutMargins => 'Etí ojú-ìwé';
+
+  @override
+  String get layoutHeader => 'Àkọlé sūrah';
+
+  @override
+  String get layoutFooter => 'Nọ́mbà ojú-ìwé';
+
+  @override
+  String get pageColourLightOnly => 'Àwọ̀ ojú-ìwé wà fún àwòrán Ìmọ́lẹ̀ nìkan.';
+
+  @override
+  String get featLayout =>
+      'Fi hàn tàbí fi pamọ́ ààlà, etí, àkọlé sūrah àti nọ́mbà ojú-ìwé';
+
+  @override
+  String get actNextPage => 'Ojú-ìwé tó kàn';
+
+  @override
+  String get actPrevPage => 'Ojú-ìwé tó ṣáájú';
+
+  @override
+  String get actFirstPage => 'Ojú-ìwé àkọ́kọ́';
+
+  @override
+  String get actLastPage => 'Ojú-ìwé tó kẹ́yìn';
+
+  @override
+  String get actNextSurah => 'Sūrah tó kàn';
+
+  @override
+  String get actPrevSurah => 'Sūrah tó ṣáájú';
+
+  @override
+  String get actNextJuz => 'Juzʾ tó kàn';
+
+  @override
+  String get actPrevJuz => 'Juzʾ tó ṣáájú';
+
+  @override
+  String get actGoToPage => 'Lọ sí ojú-ìwé';
+
+  @override
+  String get actZoomIn => 'Fẹ̀ sí i';
+
+  @override
+  String get actZoomOut => 'Dín kù';
+
+  @override
+  String get actZoomReset => 'Dá ìfẹ̀ padà';
+
+  @override
+  String get actToggleZoom => 'Ìpò fífẹ̀';
+
+  @override
+  String get actToggleBookmark => 'Sàmì sí ojú-ìwé yìí';
+
+  @override
+  String get actCycleTheme => 'Yí àwòrán padà';
+
+  @override
+  String get actMenu => 'Àkójọ';
+
+  @override
+  String get actDirection => 'Ìtọ́sọ́nà yíyí';
+
+  @override
+  String get actScrollMode => 'Ìpò yíyí / fífà';
+
+  @override
+  String get groupNavigate => 'Ìrìnkiri';
+
+  @override
+  String get groupZoom => 'Fífẹ̀';
+
+  @override
+  String get groupOpen => 'Ṣí';
+
+  @override
+  String get groupView => 'Wíwò';
+
+  @override
+  String get navShortcuts => 'Ọ̀nà àbùjá';
+
+  @override
+  String get shortcutsTitle => 'Ọ̀nà àbùjá kíbọ́ọ̀dù';
+
+  @override
+  String get shortcutsIntro =>
+      'Tẹ bọ́tìnnì kan láti yí i padà, tàbí + láti fi òmíràn kún un. Ctrl pẹ̀lú yíyí ń fẹ ojú-ìwé.';
+
+  @override
+  String get shortcutsResetAll => 'Dá gbogbo rẹ̀ padà';
+
+  @override
+  String get shortcutsAdd => 'Fi kún';
+
+  @override
+  String get shortcutsReset => 'Dá padà sí ti àtilẹ̀bá';
+
+  @override
+  String shortcutsConflict(String owner, String action) {
+    return '“$owner” ń lo bọ́tìnnì yìí. Ṣé kí a lò ó fún “$action” dípò?';
+  }
+
+  @override
+  String get shortcutsReplace => 'Rọ́pò';
+
+  @override
+  String get shortcutsPressKeys =>
+      'Tẹ àwọn bọ́tìnnì tí o fẹ́ lò…\n(Esc láti fagilé)';
+
+  @override
+  String get shortcutsHelpTitle => 'Ọ̀nà àbùjá kíbọ́ọ̀dù';
+
+  @override
+  String get shortcutsCustomize => 'Ṣàtúnṣe…';
+
+  @override
+  String goToPageHint(int max) {
+    return '1 – $max';
+  }
+
+  @override
+  String get goToPageGo => 'Lọ';
 }

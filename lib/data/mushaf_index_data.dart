@@ -202,3 +202,11 @@ String surahNameForPage(int page1Based) {
   }
   return name;
 }
+
+/// Last page (1-based) that contains [surah] — the page before the next
+/// surah starts, or that same page when the next surah starts mid-page.
+int surahLastPage(SurahInfo surah) {
+  if (surah.number == surahList.length) return 604;
+  final next = surahList[surah.number].page;
+  return next > surah.page ? next - 1 : surah.page;
+}

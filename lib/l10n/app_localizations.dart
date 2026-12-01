@@ -211,13 +211,13 @@ abstract class AppLocalizations {
   /// Nav rail label for the bookmarks sheet.
   ///
   /// In en, this message translates to:
-  /// **'Book\nmarks'**
+  /// **'Bookmarks'**
   String get navBookmarks;
 
   /// Nav rail label for the in-app brightness/dim sheet.
   ///
   /// In en, this message translates to:
-  /// **'Bright\nness'**
+  /// **'Night Light'**
   String get navBrightness;
 
   /// Nav rail / index label for the Juz list.
@@ -229,7 +229,7 @@ abstract class AppLocalizations {
   /// Nav rail label for the language picker.
   ///
   /// In en, this message translates to:
-  /// **'Lang\nuage'**
+  /// **'Language'**
   String get navLanguage;
 
   /// Title of the language picker sheet.
@@ -505,7 +505,7 @@ abstract class AppLocalizations {
   /// Main description paragraph on the About page.
   ///
   /// In en, this message translates to:
-  /// **'The Nigerian Mushaf App presents all 604 pages of the Nigerian Mushaf as high-resolution page images, faithfully preserving the original colouring, rubrication, diacritics, and the distinctive Maghribi spelling and orthography of the Nigerian tradition. Each page is rendered as two layers — ink and coloured decoration — so themes such as Dark and OLED can recolour the text while leaving the decorative borders untouched.\n\nThe Nigerian Mushaf is one of the most widely used Quran manuscripts in West Africa. Its unique Maghribi script reflects centuries of West African Quranic scholarship and transmission.'**
+  /// **'The Nigerian Mushaf App presents all 604 pages of the Nigerian Mushaf, faithfully preserving the original colouring, rubrication, diacritics, and the distinctive Maghribi spelling and orthography of the Nigerian tradition. Every page is drawn from a compact sprite atlas, so the text stays crisp at any size and the Dark and OLED themes can recolour the page while keeping the red and green marks readable.\n\nThe Nigerian Mushaf is one of the most widely used Quran manuscripts in West Africa. Its unique Maghribi script reflects centuries of West African Quranic scholarship and transmission.'**
   String get aboutDescription;
 
   /// Credits paragraph on the About page.
@@ -523,13 +523,13 @@ abstract class AppLocalizations {
   /// About page: featImages.
   ///
   /// In en, this message translates to:
-  /// **'Every page shown as a high-resolution image with separate ink and decoration layers'**
+  /// **'Every page drawn from a crisp sprite atlas, with night themes that keep the coloured marks'**
   String get featImages;
 
   /// About page: featThemes.
   ///
   /// In en, this message translates to:
-  /// **'Themes: Light, White, Yellow Cream, Dark, OLED Black and Custom'**
+  /// **'Themes: System, Light, Dark and OLED Black, plus any page colour you like'**
   String get featThemes;
 
   /// About page: featModes.
@@ -609,6 +609,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Juz\' Index'**
   String get juzIndexTitle;
+
+  /// themeSystem (page layout / theme feature).
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// navPageLayout (page layout / theme feature).
+  ///
+  /// In en, this message translates to:
+  /// **'Page Layout'**
+  String get navPageLayout;
+
+  /// pageLayoutTitle (page layout / theme feature).
+  ///
+  /// In en, this message translates to:
+  /// **'Page layout'**
+  String get pageLayoutTitle;
+
+  /// layoutBorders (page layout / theme feature).
+  ///
+  /// In en, this message translates to:
+  /// **'Borders & ornaments'**
+  String get layoutBorders;
+
+  /// layoutMargins (page layout / theme feature).
+  ///
+  /// In en, this message translates to:
+  /// **'Margins'**
+  String get layoutMargins;
+
+  /// layoutHeader (page layout / theme feature).
+  ///
+  /// In en, this message translates to:
+  /// **'Sūrah header'**
+  String get layoutHeader;
+
+  /// layoutFooter (page layout / theme feature).
+  ///
+  /// In en, this message translates to:
+  /// **'Page number'**
+  String get layoutFooter;
+
+  /// pageColourLightOnly (page layout / theme feature).
+  ///
+  /// In en, this message translates to:
+  /// **'Page colour applies to the Light theme. Dark and OLED use their own night palette.'**
+  String get pageColourLightOnly;
+
+  /// featLayout (page layout / theme feature).
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide borders, margins, the sūrah header and the page number'**
+  String get featLayout;
+
+  /// Keyboard shortcuts / zoom: actNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get actNextPage;
+
+  /// Keyboard shortcuts / zoom: actPrevPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get actPrevPage;
+
+  /// Keyboard shortcuts / zoom: actFirstPage.
+  ///
+  /// In en, this message translates to:
+  /// **'First page'**
+  String get actFirstPage;
+
+  /// Keyboard shortcuts / zoom: actLastPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Last page'**
+  String get actLastPage;
+
+  /// Keyboard shortcuts / zoom: actNextSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Next sūrah'**
+  String get actNextSurah;
+
+  /// Keyboard shortcuts / zoom: actPrevSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous sūrah'**
+  String get actPrevSurah;
+
+  /// Keyboard shortcuts / zoom: actNextJuz.
+  ///
+  /// In en, this message translates to:
+  /// **'Next juzʾ'**
+  String get actNextJuz;
+
+  /// Keyboard shortcuts / zoom: actPrevJuz.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous juzʾ'**
+  String get actPrevJuz;
+
+  /// Keyboard shortcuts / zoom: actGoToPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to page'**
+  String get actGoToPage;
+
+  /// Keyboard shortcuts / zoom: actZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get actZoomIn;
+
+  /// Keyboard shortcuts / zoom: actZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get actZoomOut;
+
+  /// Keyboard shortcuts / zoom: actZoomReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset zoom'**
+  String get actZoomReset;
+
+  /// Keyboard shortcuts / zoom: actToggleZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom mode'**
+  String get actToggleZoom;
+
+  /// Keyboard shortcuts / zoom: actToggleBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark this page'**
+  String get actToggleBookmark;
+
+  /// Keyboard shortcuts / zoom: actCycleTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch theme'**
+  String get actCycleTheme;
+
+  /// Keyboard shortcuts / zoom: actMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get actMenu;
+
+  /// Keyboard shortcuts / zoom: actDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll direction'**
+  String get actDirection;
+
+  /// Keyboard shortcuts / zoom: actScrollMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll / swipe mode'**
+  String get actScrollMode;
+
+  /// Keyboard shortcuts / zoom: groupNavigate.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate'**
+  String get groupNavigate;
+
+  /// Keyboard shortcuts / zoom: groupZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get groupZoom;
+
+  /// Keyboard shortcuts / zoom: groupOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get groupOpen;
+
+  /// Keyboard shortcuts / zoom: groupView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get groupView;
+
+  /// Keyboard shortcuts / zoom: navShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get navShortcuts;
+
+  /// Keyboard shortcuts / zoom: shortcutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get shortcutsTitle;
+
+  /// Keyboard shortcuts / zoom: shortcutsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Click a key to change it, or + to add another. Ctrl + scroll (or a trackpad pinch) zooms the page.'**
+  String get shortcutsIntro;
+
+  /// Keyboard shortcuts / zoom: shortcutsResetAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all'**
+  String get shortcutsResetAll;
+
+  /// Keyboard shortcuts / zoom: shortcutsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get shortcutsAdd;
+
+  /// Keyboard shortcuts / zoom: shortcutsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get shortcutsReset;
+
+  /// Keyboard shortcuts / zoom: shortcutsConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This key is used by “{owner}”. Use it for “{action}” instead?'**
+  String shortcutsConflict(String owner, String action);
+
+  /// Keyboard shortcuts / zoom: shortcutsReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get shortcutsReplace;
+
+  /// Keyboard shortcuts / zoom: shortcutsPressKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the keys you want to use…\n(Esc to cancel)'**
+  String get shortcutsPressKeys;
+
+  /// Keyboard shortcuts / zoom: shortcutsHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get shortcutsHelpTitle;
+
+  /// Keyboard shortcuts / zoom: shortcutsCustomize.
+  ///
+  /// In en, this message translates to:
+  /// **'Customise…'**
+  String get shortcutsCustomize;
+
+  /// Keyboard shortcuts / zoom: goToPageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'1 – {max}'**
+  String goToPageHint(int max);
+
+  /// Keyboard shortcuts / zoom: goToPageGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get goToPageGo;
 }
 
 class _AppLocalizationsDelegate

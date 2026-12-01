@@ -302,4 +302,143 @@ class AppLocalizationsHa extends AppLocalizations {
 
   @override
   String get juzIndexTitle => 'Jerin Juzu\'i';
+
+  @override
+  String get themeSystem => 'Na na’ura';
+
+  @override
+  String get navPageLayout => 'Tsarin shafi';
+
+  @override
+  String get pageLayoutTitle => 'Tsarin shafi';
+
+  @override
+  String get layoutBorders => 'Iyakoki da ado';
+
+  @override
+  String get layoutMargins => 'Gefuna';
+
+  @override
+  String get layoutHeader => 'Kanun sura';
+
+  @override
+  String get layoutFooter => 'Lambar shafi';
+
+  @override
+  String get pageColourLightOnly =>
+      'Launin shafi yana aiki a salon Haske kawai.';
+
+  @override
+  String get featLayout =>
+      'Nuna ko ɓoye iyakoki, gefuna, kanun sura da lambar shafi';
+
+  @override
+  String get actNextPage => 'Shafi na gaba';
+
+  @override
+  String get actPrevPage => 'Shafi na baya';
+
+  @override
+  String get actFirstPage => 'Shafi na farko';
+
+  @override
+  String get actLastPage => 'Shafi na ƙarshe';
+
+  @override
+  String get actNextSurah => 'Sura ta gaba';
+
+  @override
+  String get actPrevSurah => 'Sura ta baya';
+
+  @override
+  String get actNextJuz => 'Izu na gaba';
+
+  @override
+  String get actPrevJuz => 'Izu na baya';
+
+  @override
+  String get actGoToPage => 'Je zuwa shafi';
+
+  @override
+  String get actZoomIn => 'Ƙara girma';
+
+  @override
+  String get actZoomOut => 'Rage girma';
+
+  @override
+  String get actZoomReset => 'Mayar da girma';
+
+  @override
+  String get actToggleZoom => 'Yanayin girmama';
+
+  @override
+  String get actToggleBookmark => 'Yi alama a wannan shafi';
+
+  @override
+  String get actCycleTheme => 'Canza salo';
+
+  @override
+  String get actMenu => 'Menu';
+
+  @override
+  String get actDirection => 'Hanyar gungurawa';
+
+  @override
+  String get actScrollMode => 'Yanayin gungurawa / goge';
+
+  @override
+  String get groupNavigate => 'Kewayawa';
+
+  @override
+  String get groupZoom => 'Girma';
+
+  @override
+  String get groupOpen => 'Buɗe';
+
+  @override
+  String get groupView => 'Kallo';
+
+  @override
+  String get navShortcuts => 'Gajerun hanyoyi';
+
+  @override
+  String get shortcutsTitle => 'Gajerun hanyoyin madannai';
+
+  @override
+  String get shortcutsIntro =>
+      'Danna maɓalli don canza shi, ko + don ƙara wani. Ctrl tare da gungurawa yana ƙara girman shafi.';
+
+  @override
+  String get shortcutsResetAll => 'Mayar da duka';
+
+  @override
+  String get shortcutsAdd => 'Ƙara';
+
+  @override
+  String get shortcutsReset => 'Mayar da na asali';
+
+  @override
+  String shortcutsConflict(String owner, String action) {
+    return '“$owner” yana amfani da wannan maɓalli. A yi amfani da shi don “$action” maimakon haka?';
+  }
+
+  @override
+  String get shortcutsReplace => 'Musanya';
+
+  @override
+  String get shortcutsPressKeys => 'Danna maɓallan da kake so…\n(Esc don soke)';
+
+  @override
+  String get shortcutsHelpTitle => 'Gajerun hanyoyin madannai';
+
+  @override
+  String get shortcutsCustomize => 'Keɓancewa…';
+
+  @override
+  String goToPageHint(int max) {
+    return '1 – $max';
+  }
+
+  @override
+  String get goToPageGo => 'Je';
 }
