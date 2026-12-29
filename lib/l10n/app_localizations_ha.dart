@@ -12,433 +12,269 @@ class AppLocalizationsHa extends AppLocalizations {
   String get appTitle => 'Mushaf na Najeriya';
 
   @override
-  String get appSubtitle => 'المصحف النيجيري';
+  String get search => 'Bincike';
 
   @override
-  String get appBy => 'daga Quran Quorum';
+  String get searchHint => 'Kalma, sura, shafi ko 2:255';
 
   @override
-  String get navSearch => 'Bincike';
+  String get searchHelp =>
+      'Rubuta Larabci da wasali ko babu. Rubutun yau da kullum ma ya yi.';
 
   @override
-  String get navPageIndex => 'Shafuka';
+  String get searchNone => 'Ba a sami komai ba';
 
   @override
-  String get navSurahIndex => 'Surori';
+  String get index => 'Jeri';
 
   @override
-  String get navVerseIndex => 'Ayoyi';
+  String get surahs => 'Surori';
 
   @override
-  String get navTheme => 'Salo';
+  String get juzs => 'Juzu’i';
 
   @override
-  String get navPageColour => 'Launin\nshafi';
+  String get pages => 'Shafuka';
 
   @override
-  String get navVertical => 'A tsaye';
+  String get bookmarks => 'Alamomi';
 
   @override
-  String get navHorizontal => 'A kwance';
+  String get bookmarkAdd => 'Sa alama a shafin nan';
 
   @override
-  String get navScrollMode => 'Yanayin\nzazzagewa';
+  String get bookmarkRemove => 'Cire alamar';
 
   @override
-  String get navSwipeMode => 'Yanayin\ngoge';
+  String get bookmarksEmpty => 'Babu alama tukuna';
 
   @override
-  String get navDualPage => 'Shafi\nbiyu';
+  String get appearance => 'Kamanni';
 
   @override
-  String get navAbout => 'Game da';
+  String get theme => 'Jigo';
 
   @override
-  String get navZoomPage => 'Girmama';
+  String get themeSystem => 'Kamar na’ura';
 
   @override
-  String get navExitZoom => 'Fita\ngirmama';
+  String get themeLight => 'Mai haske';
 
   @override
-  String get navBookmarks => 'Alamomi';
+  String get themeDark => 'Mai duhu';
 
   @override
-  String get navBrightness => 'Haske';
+  String get themeOled => 'Baƙi';
 
   @override
-  String get navJuzIndex => 'Juzu’i';
+  String get pageColour => 'Launin shafi';
 
   @override
-  String get navLanguage => 'Harshe';
+  String get pageColourNote => 'Ana amfani da shi da jigo mai haske';
 
   @override
-  String get languagePickerTitle => 'Harshe';
+  String get brightness => 'Hasken shafi';
 
   @override
-  String get surahIndexTitle => 'Jerin Surori';
+  String get page => 'Shafi';
 
   @override
-  String get pageIndexTitle => 'Jerin Shafuka';
+  String get design => 'Zane';
 
   @override
-  String get verseIndexTitle => 'Jerin Ayoyi';
+  String get designClassic => 'Na asali';
 
   @override
-  String headerSurah(String name) {
-    return 'سُورَة $name';
-  }
+  String get designTop => 'Layin sama';
 
   @override
-  String headerJuz(String num) {
-    return 'جُزْء $num';
-  }
+  String get borders => 'Iyakoki da ado';
 
   @override
-  String juzListTitle(int num) {
-    return 'Juzu’i $num';
-  }
+  String get margins => 'Gefen shafi';
 
   @override
-  String juzStartsAt(String location) {
-    return 'Yana farawa a $location';
-  }
+  String get header => 'Sunan sura';
 
   @override
-  String get bookmarksTitle => 'Alamomi';
+  String get pageNumber => 'Lambar shafi';
 
   @override
-  String bookmarkAdd(int page) {
-    return 'Yi alama ga wannan shafi ($page)';
-  }
+  String get reading => 'Karatu';
 
   @override
-  String bookmarkRemove(int page) {
-    return 'Cire wannan shafi ($page)';
-  }
+  String get direction => 'Motsin shafi';
 
   @override
-  String get bookmarksEmpty => 'Babu alamomi tukuna';
+  String get directionSideways => 'A kwance';
 
   @override
-  String bookmarkPage(int page) {
-    return 'Shafi $page';
-  }
+  String get directionUpDown => 'A tsaye';
 
   @override
-  String get brightnessTitle => 'Haske';
+  String get turning => 'Juya shafi';
 
   @override
-  String get brightnessHint =>
-      'Yana rage haske don karatun dare cikin kwanciyar hankali.';
+  String get turningPage => 'Shafi-shafi';
 
   @override
-  String get themePickerTitle => 'Zaɓi salo';
+  String get turningContinuous => 'A ci gaba';
 
   @override
-  String get themeLight => 'Haske';
+  String get pagesShown => 'Shafukan da ake nunawa';
 
   @override
-  String get themeDark => 'Duhu';
+  String get one => 'Ɗaya';
 
   @override
-  String get themeWhite => 'Fari';
+  String get two => 'Biyu';
 
   @override
-  String get themeYellowCream => 'Rawaya mai laushi';
+  String get more => 'Ƙari';
 
   @override
-  String get themeOled => 'Baƙin OLED';
+  String get language => 'Harshe';
 
   @override
-  String get themeCustom => 'Na kanka';
+  String get shortcuts => 'Gajerun hanyoyin madannai';
 
   @override
-  String get colourPickerTitle => 'Launin bayan shafi';
-
-  @override
-  String get colourPickerHue => 'Inuwa';
-
-  @override
-  String get colourPickerSaturation => 'Ƙarfin launi';
-
-  @override
-  String get colourPickerLightness => 'Haske';
-
-  @override
-  String get colourPickerPresets => 'Zaɓuɓɓuka';
-
-  @override
-  String get searchHint => 'Bincika Mushaf…';
-
-  @override
-  String get searchModeQiyas => 'Qiyāsī';
-
-  @override
-  String get searchModeUthmani => 'Uthmānī';
-
-  @override
-  String get searchModeRoot => 'Saiwa';
-
-  @override
-  String searchResultCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Sakamako $count',
-      one: 'Sakamako 1',
-      zero: 'Babu sakamako',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get searchNoResults => 'Ba a sami daidaito ba';
-
-  @override
-  String searchLoadMore(int remaining) {
-    return 'Ɗora ƙari  (saura $remaining)';
-  }
-
-  @override
-  String get searchHintQiyas =>
-      'Rubuta rubutun Larabci don bincike ta hanyar daidaitaccen rubutu.\n\nAna yin watsi da tashkīl sai ƙananan harrufan madd.';
-
-  @override
-  String get searchHintUthmani =>
-      'Rubuta rubutun Larabci don bincike ta rubutun Uthmānī.\n\nAna cire dukkan alamomin tashkīl kafin daidaitawa.';
-
-  @override
-  String get searchHintRoot =>
-      'Rubuta saiwa ko tushen kalma don nemo dukkan siffofi masu alaƙa.\n\nAna cire ƙa’idodin gaba da baya kai tsaye.';
-
-  @override
-  String verseLocation(String surah, int verse, int page) {
-    return 'Surah $surah  ·  aya $verse  ·  shafi $page';
-  }
-
-  @override
-  String verseHeaderLocation(String surah) {
-    return 'Kan surah · $surah';
-  }
-
-  @override
-  String surahPageRange(int first, int last, int verses) {
-    return 'Shafuka $first–$last  ·  ayoyi $verses';
-  }
-
-  @override
-  String get aboutTitle => 'Game da';
-
-  @override
-  String get aboutSectionAbout => 'Game da';
-
-  @override
-  String get aboutSectionFeatures => 'Fasaloli';
-
-  @override
-  String get aboutSectionTechnical => 'Fasaha';
-
-  @override
-  String get aboutSectionCredits => 'Godiya';
-
-  @override
-  String get aboutDescription =>
-      'Manhajar Mushaf na Najeriya tana nuna dukkan shafuka 604 na Mushaf na Najeriya a matsayin hotuna masu inganci, tana kiyaye launukan asali, ado, alamomin tashkīl, da rubutun Maghribi na al’adar Najeriya. Ana nuna kowane shafi a yadudduka biyu — tawada da ado mai launi — domin salo kamar Duhu da OLED su sake launin rubutu ba tare da taɓa iyakokin ado ba.\n\nMushaf na Najeriya na ɗaya daga cikin rubuce-rubucen Alƙur’ani da aka fi amfani da su a Yammacin Afirka.';
-
-  @override
-  String get aboutCreditsBody =>
-      'An ƙera shi daga Quran Quorum\n\nMushaf na Najeriya rubutu ne mai tsarki da ke da zurfin tushe a al’adar Alƙur’ani ta Yammacin Afirka. Mun yi ƙoƙari mu wakilta shi a dijital da matuƙar kulawa.\n\nDukkan haƙƙin rubutun Mushaf na Najeriya na masu kula da shi ne.\n\n© Quran Quorum. An kiyaye dukkan haƙƙoƙi.';
-
-  @override
-  String get loadingFailed => 'An kasa loda bayanan Mushaf';
-
-  @override
-  String get featImages =>
-      'Ana nuna kowane shafi a matsayin hoto mai inganci da yadudduka daban na tawada da ado';
-
-  @override
-  String get featThemes =>
-      'Salo: Haske, Fari, Rawaya mai laushi, Duhu, Baƙin OLED, da Na kanka';
-
-  @override
-  String get featModes =>
-      'Karatu a tsaye ko a kwance da zazzagewa mai laushi ko gogewa shafi-shafi';
-
-  @override
-  String get featDualZoom => 'Nuni shafi biyu da yanayin karatu mai girmamawa';
-
-  @override
-  String get featSearch =>
-      'Bincike cikakke a yanayin Qiyāsī, Uthmānī, da saiwa';
-
-  @override
-  String get featIndexes =>
-      'Jerin surori, shafuka, da ayoyi don saurin kewayawa';
-
-  @override
-  String get featBookmarks =>
-      'Alamomi da ci gaba ta atomatik a shafin ƙarshe da ka karanta';
-
-  @override
-  String get featBrightness => 'Rage haske cikin manhaja don karatun dare';
-
-  @override
-  String get techFramework => 'Tsari';
-
-  @override
-  String get techState => 'Yanayi';
-
-  @override
-  String get techRendering => 'Nunawa';
-
-  @override
-  String get techImagesLabel => 'Hotuna';
-
-  @override
-  String get techPagesLabel => 'Shafuka';
-
-  @override
-  String get aboutCreditsShort => '© Quran Quorum\nAn kiyaye dukkan haƙƙoƙi.';
-
-  @override
-  String get juzIndexTitle => 'Jerin Juzu\'i';
-
-  @override
-  String get themeSystem => 'Na na’ura';
-
-  @override
-  String get navPageLayout => 'Tsarin shafi';
-
-  @override
-  String get pageLayoutTitle => 'Tsarin shafi';
-
-  @override
-  String get layoutBorders => 'Iyakoki da ado';
-
-  @override
-  String get layoutMargins => 'Gefuna';
-
-  @override
-  String get layoutHeader => 'Kanun sura';
-
-  @override
-  String get layoutFooter => 'Lambar shafi';
-
-  @override
-  String get pageColourLightOnly =>
-      'Launin shafi yana aiki a salon Haske kawai.';
-
-  @override
-  String get featLayout =>
-      'Nuna ko ɓoye iyakoki, gefuna, kanun sura da lambar shafi';
-
-  @override
-  String get actNextPage => 'Shafi na gaba';
-
-  @override
-  String get actPrevPage => 'Shafi na baya';
-
-  @override
-  String get actFirstPage => 'Shafi na farko';
-
-  @override
-  String get actLastPage => 'Shafi na ƙarshe';
-
-  @override
-  String get actNextSurah => 'Sura ta gaba';
-
-  @override
-  String get actPrevSurah => 'Sura ta baya';
-
-  @override
-  String get actNextJuz => 'Izu na gaba';
-
-  @override
-  String get actPrevJuz => 'Izu na baya';
-
-  @override
-  String get actGoToPage => 'Je zuwa shafi';
-
-  @override
-  String get actZoomIn => 'Ƙara girma';
-
-  @override
-  String get actZoomOut => 'Rage girma';
-
-  @override
-  String get actZoomReset => 'Mayar da girma';
-
-  @override
-  String get actToggleZoom => 'Yanayin girmama';
-
-  @override
-  String get actToggleBookmark => 'Yi alama a wannan shafi';
-
-  @override
-  String get actCycleTheme => 'Canza salo';
-
-  @override
-  String get actMenu => 'Menu';
-
-  @override
-  String get actDirection => 'Hanyar gungurawa';
-
-  @override
-  String get actScrollMode => 'Yanayin gungurawa / goge';
-
-  @override
-  String get groupNavigate => 'Kewayawa';
-
-  @override
-  String get groupZoom => 'Girma';
-
-  @override
-  String get groupOpen => 'Buɗe';
-
-  @override
-  String get groupView => 'Kallo';
-
-  @override
-  String get navShortcuts => 'Gajerun hanyoyi';
-
-  @override
-  String get shortcutsTitle => 'Gajerun hanyoyin madannai';
-
-  @override
-  String get shortcutsIntro =>
-      'Danna maɓalli don canza shi, ko + don ƙara wani. Ctrl tare da gungurawa yana ƙara girman shafi.';
-
-  @override
-  String get shortcutsResetAll => 'Mayar da duka';
-
-  @override
-  String get shortcutsAdd => 'Ƙara';
+  String get shortcutsHint =>
+      'Danna maɓalli don canza shi. Ctrl da gungurawa, ko yatsu biyu, suna ƙara girma.';
 
   @override
   String get shortcutsReset => 'Mayar da na asali';
 
   @override
-  String shortcutsConflict(String owner, String action) {
-    return '“$owner” yana amfani da wannan maɓalli. A yi amfani da shi don “$action” maimakon haka?';
+  String get shortcutsResetAll => 'Mayar da duka';
+
+  @override
+  String get shortcutsAdd => 'Ƙara maɓalli';
+
+  @override
+  String get shortcutsPress => 'Danna maɓallan da kake so';
+
+  @override
+  String shortcutsTaken(String key, String other) {
+    return 'Ana amfani da $key don “$other”. A yi amfani da shi a nan maimakon haka?';
   }
 
   @override
-  String get shortcutsReplace => 'Musanya';
+  String get replace => 'A yi amfani da shi a nan';
 
   @override
-  String get shortcutsPressKeys => 'Danna maɓallan da kake so…\n(Esc don soke)';
+  String get cancel => 'Soke';
 
   @override
-  String get shortcutsHelpTitle => 'Gajerun hanyoyin madannai';
+  String get close => 'Rufe';
 
   @override
-  String get shortcutsCustomize => 'Keɓancewa…';
+  String get back => 'Koma baya';
 
   @override
-  String goToPageHint(int max) {
-    return '1 – $max';
+  String get clear => 'Share';
+
+  @override
+  String get retry => 'Sake gwadawa';
+
+  @override
+  String get about => 'Game da manhaja';
+
+  @override
+  String get aboutText =>
+      'Dukkan shafuka 604 na Mushaf na Najeriya, a ruwayar Warsh, tare da alamominsa masu launi da adonsa. Kowane shafi yana fitowa sarai a kowane girma.';
+
+  @override
+  String get aboutBy => 'Quran Quorum ne ya yi';
+
+  @override
+  String get aboutRights =>
+      'Haƙƙin rubutun Mushaf na Najeriya na masu kula da shi ne.';
+
+  @override
+  String get licences => 'Lasisin buɗaɗɗun manhajoji';
+
+  @override
+  String get loadingFailed => 'Ba a iya loda Mushaf ba';
+
+  @override
+  String get groupMove => 'Kewayawa';
+
+  @override
+  String get groupOpen => 'Buɗewa';
+
+  @override
+  String get zoom => 'Girma';
+
+  @override
+  String get zoomIn => 'Ƙara girma';
+
+  @override
+  String get zoomOut => 'Rage girma';
+
+  @override
+  String get zoomReset => 'Girman asali';
+
+  @override
+  String get nextPage => 'Shafi na gaba';
+
+  @override
+  String get prevPage => 'Shafi na baya';
+
+  @override
+  String get firstPage => 'Shafi na farko';
+
+  @override
+  String get lastPage => 'Shafi na ƙarshe';
+
+  @override
+  String get nextSurah => 'Sura ta gaba';
+
+  @override
+  String get prevSurah => 'Sura ta baya';
+
+  @override
+  String get nextJuz => 'Juzu’i na gaba';
+
+  @override
+  String get prevJuz => 'Juzu’i na baya';
+
+  @override
+  String get showBars => 'Nuna ko ɓoye sandunan';
+
+  @override
+  String get offlineSave => 'Adana don karatu babu intanet';
+
+  @override
+  String get offlineSaved => 'An adana: yana aiki babu intanet';
+
+  @override
+  String pageN(String n) {
+    return 'Shafi $n';
   }
 
   @override
-  String get goToPageGo => 'Je';
+  String juzN(String n) {
+    return 'Juzu’i $n';
+  }
+
+  @override
+  String versesN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'ayoyi $n',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String resultsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'sakamako $n',
+    );
+    return '$_temp0';
+  }
 }

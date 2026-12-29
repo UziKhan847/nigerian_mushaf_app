@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
+import 'package:material_ui/material_ui.dart';
 
 import '../mushaf/render/page_palette.dart';
 
@@ -113,7 +113,9 @@ abstract final class AppThemes {
     final base = ThemeData(
       colorScheme: cs,
       useMaterial3: true,
-      fontFamily: 'Ruwudu',
+      // (Inter has every letter of the app's languages; Ruwudu, the Arabic.)
+      fontFamily: 'Inter',
+      fontFamilyFallback: const ['Ruwudu'],
       scaffoldBackgroundColor: cs.surface,
       // InkRipple: InkSparkle compiles a shader on first tap and is heavy on
       // desktop / web.
@@ -137,9 +139,10 @@ abstract final class AppThemes {
         scrolledUnderElevation: 0,
         centerTitle: true,
         titleTextStyle: TextStyle(
-          fontFamily: 'Ruwudu',
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
+          fontFamily: 'Inter',
+          fontFamilyFallback: const ['Ruwudu'],
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
           color: cs.onSurface,
         ),
       ),

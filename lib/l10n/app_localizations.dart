@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -82,8 +82,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -91,9 +90,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -106,773 +103,497 @@ abstract class AppLocalizations {
     Locale('yo'),
   ];
 
-  /// The application title shown in the OS and splash screen.
+  /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
   /// **'Nigerian Mushaf'**
   String get appTitle;
 
-  /// Arabic subtitle shown on the splash screen.
-  ///
-  /// In en, this message translates to:
-  /// **'المصحف النيجيري'**
-  String get appSubtitle;
-
-  /// Attribution string shown beneath the app title.
-  ///
-  /// In en, this message translates to:
-  /// **'by Quran Quorum'**
-  String get appBy;
-
-  /// Nav rail label for the search button.
+  /// No description provided for @search.
   ///
   /// In en, this message translates to:
   /// **'Search'**
-  String get navSearch;
+  String get search;
 
-  /// Nav rail label for the page index.
+  /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Pages'**
-  String get navPageIndex;
+  /// **'A word, a sūrah, a page or 2:255'**
+  String get searchHint;
 
-  /// Nav rail label for the surah index.
+  /// No description provided for @searchHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Type Arabic with or without vowel marks. Everyday spelling works too.'**
+  String get searchHelp;
+
+  /// No description provided for @searchNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get searchNone;
+
+  /// No description provided for @index.
+  ///
+  /// In en, this message translates to:
+  /// **'Index'**
+  String get index;
+
+  /// No description provided for @surahs.
   ///
   /// In en, this message translates to:
   /// **'Sūrahs'**
-  String get navSurahIndex;
+  String get surahs;
 
-  /// Nav rail label for the verse index.
-  ///
-  /// In en, this message translates to:
-  /// **'Verses'**
-  String get navVerseIndex;
-
-  /// Nav rail label for the theme picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme'**
-  String get navTheme;
-
-  /// Nav rail label for the custom background colour picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Page\nColour'**
-  String get navPageColour;
-
-  /// Nav rail label shown when scroll direction is vertical.
-  ///
-  /// In en, this message translates to:
-  /// **'Vertical'**
-  String get navVertical;
-
-  /// Nav rail label shown when scroll direction is horizontal.
-  ///
-  /// In en, this message translates to:
-  /// **'Horizontal'**
-  String get navHorizontal;
-
-  /// Nav rail label shown when page mode is continuous scroll.
-  ///
-  /// In en, this message translates to:
-  /// **'Scroll\nMode'**
-  String get navScrollMode;
-
-  /// Nav rail label shown when page mode is swipe (snap to page).
-  ///
-  /// In en, this message translates to:
-  /// **'Swipe\nMode'**
-  String get navSwipeMode;
-
-  /// Nav rail label for the dual-page spread toggle.
-  ///
-  /// In en, this message translates to:
-  /// **'Dual\nPage'**
-  String get navDualPage;
-
-  /// Nav rail label for the About page.
-  ///
-  /// In en, this message translates to:
-  /// **'About'**
-  String get navAbout;
-
-  /// Nav rail label to enter zoom mode.
-  ///
-  /// In en, this message translates to:
-  /// **'Zoom\nPage'**
-  String get navZoomPage;
-
-  /// Nav rail label to leave zoom mode.
-  ///
-  /// In en, this message translates to:
-  /// **'Exit\nZoom'**
-  String get navExitZoom;
-
-  /// Nav rail label for the bookmarks sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Bookmarks'**
-  String get navBookmarks;
-
-  /// Nav rail label for the in-app brightness/dim sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Night Light'**
-  String get navBrightness;
-
-  /// Nav rail / index label for the Juz list.
+  /// No description provided for @juzs.
   ///
   /// In en, this message translates to:
   /// **'Juz'**
-  String get navJuzIndex;
+  String get juzs;
 
-  /// Nav rail label for the language picker.
+  /// No description provided for @pages.
   ///
   /// In en, this message translates to:
-  /// **'Language'**
-  String get navLanguage;
+  /// **'Pages'**
+  String get pages;
 
-  /// Title of the language picker sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Language'**
-  String get languagePickerTitle;
-
-  /// AppBar title of the surah index page.
-  ///
-  /// In en, this message translates to:
-  /// **'Surahs\' Index'**
-  String get surahIndexTitle;
-
-  /// AppBar title of the page index page.
-  ///
-  /// In en, this message translates to:
-  /// **'Pages\' Index'**
-  String get pageIndexTitle;
-
-  /// AppBar title of the verse index page.
-  ///
-  /// In en, this message translates to:
-  /// **'Verses\' Index'**
-  String get verseIndexTitle;
-
-  /// Page-header label for the current surah (Arabic).
-  ///
-  /// In en, this message translates to:
-  /// **'سُورَة {name}'**
-  String headerSurah(String name);
-
-  /// Page-header label for the current juz (Arabic-Indic numeral expected).
-  ///
-  /// In en, this message translates to:
-  /// **'جُزْء {num}'**
-  String headerJuz(String num);
-
-  /// Title shown in the Juz index list.
-  ///
-  /// In en, this message translates to:
-  /// **'Juzʾ {num}'**
-  String juzListTitle(int num);
-
-  /// Subtitle in the Juz index list giving the starting ayah.
-  ///
-  /// In en, this message translates to:
-  /// **'Starts at {location}'**
-  String juzStartsAt(String location);
-
-  /// Title of the bookmarks sheet.
+  /// No description provided for @bookmarks.
   ///
   /// In en, this message translates to:
   /// **'Bookmarks'**
-  String get bookmarksTitle;
+  String get bookmarks;
 
-  /// Button to bookmark the current page.
+  /// No description provided for @bookmarkAdd.
   ///
   /// In en, this message translates to:
-  /// **'Bookmark this page ({page})'**
-  String bookmarkAdd(int page);
+  /// **'Bookmark this page'**
+  String get bookmarkAdd;
 
-  /// Button to remove the current page's bookmark.
+  /// No description provided for @bookmarkRemove.
   ///
   /// In en, this message translates to:
-  /// **'Remove this page ({page})'**
-  String bookmarkRemove(int page);
+  /// **'Remove the bookmark'**
+  String get bookmarkRemove;
 
-  /// Empty-state message in the bookmarks sheet.
+  /// No description provided for @bookmarksEmpty.
   ///
   /// In en, this message translates to:
   /// **'No bookmarks yet'**
   String get bookmarksEmpty;
 
-  /// List-tile label for a saved bookmark.
+  /// No description provided for @appearance.
   ///
   /// In en, this message translates to:
-  /// **'Page {page}'**
-  String bookmarkPage(int page);
+  /// **'Appearance'**
+  String get appearance;
 
-  /// Title of the brightness/dim sheet.
+  /// No description provided for @theme.
   ///
   /// In en, this message translates to:
-  /// **'Brightness'**
-  String get brightnessTitle;
+  /// **'Theme'**
+  String get theme;
 
-  /// Helper text in the brightness sheet.
+  /// No description provided for @themeSystem.
   ///
   /// In en, this message translates to:
-  /// **'Dims the page for comfortable night reading.'**
-  String get brightnessHint;
+  /// **'Automatic'**
+  String get themeSystem;
 
-  /// Title of the theme picker bottom sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose Theme'**
-  String get themePickerTitle;
-
-  /// Label for the Light theme option.
+  /// No description provided for @themeLight.
   ///
   /// In en, this message translates to:
   /// **'Light'**
   String get themeLight;
 
-  /// Label for the Dark theme option.
+  /// No description provided for @themeDark.
   ///
   /// In en, this message translates to:
   /// **'Dark'**
   String get themeDark;
 
-  /// Label for the White theme option.
+  /// No description provided for @themeOled.
   ///
   /// In en, this message translates to:
-  /// **'White'**
-  String get themeWhite;
-
-  /// Label for the Yellow Cream theme option (warm paper tone).
-  ///
-  /// In en, this message translates to:
-  /// **'Yellow Cream'**
-  String get themeYellowCream;
-
-  /// Label for the OLED Black theme option.
-  ///
-  /// In en, this message translates to:
-  /// **'OLED Black'**
+  /// **'Black'**
   String get themeOled;
 
-  /// Label for the Custom theme option (user-defined background colour).
+  /// No description provided for @pageColour.
   ///
   /// In en, this message translates to:
-  /// **'Custom'**
-  String get themeCustom;
+  /// **'Page colour'**
+  String get pageColour;
 
-  /// Title of the custom page background colour picker sheet.
+  /// No description provided for @pageColourNote.
   ///
   /// In en, this message translates to:
-  /// **'Page Background Colour'**
-  String get colourPickerTitle;
+  /// **'Used with the light theme'**
+  String get pageColourNote;
 
-  /// Label for the hue slider in the colour picker.
+  /// No description provided for @brightness.
   ///
   /// In en, this message translates to:
-  /// **'Hue'**
-  String get colourPickerHue;
+  /// **'Brightness'**
+  String get brightness;
 
-  /// Label for the saturation slider in the colour picker.
+  /// No description provided for @page.
   ///
   /// In en, this message translates to:
-  /// **'Saturation'**
-  String get colourPickerSaturation;
+  /// **'Page'**
+  String get page;
 
-  /// Label for the lightness slider in the colour picker.
+  /// No description provided for @design.
   ///
   /// In en, this message translates to:
-  /// **'Lightness'**
-  String get colourPickerLightness;
+  /// **'Design'**
+  String get design;
 
-  /// Section label for the preset colours row.
+  /// No description provided for @designClassic.
   ///
   /// In en, this message translates to:
-  /// **'Presets'**
-  String get colourPickerPresets;
+  /// **'Classic'**
+  String get designClassic;
 
-  /// Placeholder text shown in the search bar.
+  /// No description provided for @designTop.
   ///
   /// In en, this message translates to:
-  /// **'Search Mushaf…'**
-  String get searchHint;
+  /// **'Top line'**
+  String get designTop;
 
-  /// Label for the Qiyas (standard Arabic spelling) search mode.
+  /// No description provided for @borders.
   ///
   /// In en, this message translates to:
-  /// **'Qiyāsī'**
-  String get searchModeQiyas;
+  /// **'Borders and ornaments'**
+  String get borders;
 
-  /// Label for the Uthmani script search mode.
-  ///
-  /// In en, this message translates to:
-  /// **'Uthmānī'**
-  String get searchModeUthmani;
-
-  /// Label for the Arabic root-based search mode.
-  ///
-  /// In en, this message translates to:
-  /// **'Root'**
-  String get searchModeRoot;
-
-  /// Number of search results found.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
-  String searchResultCount(int count);
-
-  /// Message shown when the search returns no results.
-  ///
-  /// In en, this message translates to:
-  /// **'No matches found'**
-  String get searchNoResults;
-
-  /// Button label to load more paginated search results.
-  ///
-  /// In en, this message translates to:
-  /// **'Load more  ({remaining} remaining)'**
-  String searchLoadMore(int remaining);
-
-  /// Empty-state hint for Qiyas search mode.
-  ///
-  /// In en, this message translates to:
-  /// **'Type Arabic text to search by standard spelling.\n\nTashkīl (diacritics) is ignored except for small madd letters.'**
-  String get searchHintQiyas;
-
-  /// Empty-state hint for Uthmani search mode.
-  ///
-  /// In en, this message translates to:
-  /// **'Type Arabic text to search by Uthmānī script.\n\nAll diacritics are stripped before matching.'**
-  String get searchHintUthmani;
-
-  /// Empty-state hint for root search mode.
-  ///
-  /// In en, this message translates to:
-  /// **'Type a root or stem word to find all related forms.\n\nCommon prefixes and suffixes are stripped automatically.'**
-  String get searchHintRoot;
-
-  /// Location label shown on each verse result tile.
-  ///
-  /// In en, this message translates to:
-  /// **'Sūrah {surah}  ·  verse {verse}  ·  page {page}'**
-  String verseLocation(String surah, int verse, int page);
-
-  /// Location label for a surah header result tile.
-  ///
-  /// In en, this message translates to:
-  /// **'Sūrah header · {surah}'**
-  String verseHeaderLocation(String surah);
-
-  /// Page range and verse count shown in the surah index tile.
-  ///
-  /// In en, this message translates to:
-  /// **'Pages {first}–{last}  ·  {verses} verses'**
-  String surahPageRange(int first, int last, int verses);
-
-  /// AppBar title of the About page.
-  ///
-  /// In en, this message translates to:
-  /// **'About'**
-  String get aboutTitle;
-
-  /// Section heading on the About page.
-  ///
-  /// In en, this message translates to:
-  /// **'About'**
-  String get aboutSectionAbout;
-
-  /// Features section heading on the About page.
-  ///
-  /// In en, this message translates to:
-  /// **'Features'**
-  String get aboutSectionFeatures;
-
-  /// Technical section heading on the About page.
-  ///
-  /// In en, this message translates to:
-  /// **'Technical'**
-  String get aboutSectionTechnical;
-
-  /// Credits section heading on the About page.
-  ///
-  /// In en, this message translates to:
-  /// **'Credits'**
-  String get aboutSectionCredits;
-
-  /// Main description paragraph on the About page.
-  ///
-  /// In en, this message translates to:
-  /// **'The Nigerian Mushaf App presents all 604 pages of the Nigerian Mushaf, faithfully preserving the original colouring, rubrication, diacritics, and the distinctive Maghribi spelling and orthography of the Nigerian tradition. Every page is drawn from a compact sprite atlas, so the text stays crisp at any size and the Dark and OLED themes can recolour the page while keeping the red and green marks readable.\n\nThe Nigerian Mushaf is one of the most widely used Quran manuscripts in West Africa. Its unique Maghribi script reflects centuries of West African Quranic scholarship and transmission.'**
-  String get aboutDescription;
-
-  /// Credits paragraph on the About page.
-  ///
-  /// In en, this message translates to:
-  /// **'Developed by Quran Quorum\n\nThe Nigerian Mushaf is a sacred manuscript with deep roots in the West African Quranic tradition. We have strived to represent it digitally with the utmost care and fidelity.\n\nAll rights to the Nigerian Mushaf script belong to their respective custodians and scholarship communities.\n\n© Quran Quorum. All rights reserved.'**
-  String get aboutCreditsBody;
-
-  /// Error message shown if data loading fails.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load Mushaf data'**
-  String get loadingFailed;
-
-  /// About page: featImages.
-  ///
-  /// In en, this message translates to:
-  /// **'Every page drawn from a crisp sprite atlas, with night themes that keep the coloured marks'**
-  String get featImages;
-
-  /// About page: featThemes.
-  ///
-  /// In en, this message translates to:
-  /// **'Themes: System, Light, Dark and OLED Black, plus any page colour you like'**
-  String get featThemes;
-
-  /// About page: featModes.
-  ///
-  /// In en, this message translates to:
-  /// **'Vertical or horizontal reading with smooth scroll or page-snap swipe'**
-  String get featModes;
-
-  /// About page: featDualZoom.
-  ///
-  /// In en, this message translates to:
-  /// **'Dual-page spread and a pinch-to-zoom reading mode'**
-  String get featDualZoom;
-
-  /// About page: featSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Full-text search in Qiyāsī, Uthmānī and root modes'**
-  String get featSearch;
-
-  /// About page: featIndexes.
-  ///
-  /// In en, this message translates to:
-  /// **'Sūrah, page and verse indexes for quick navigation'**
-  String get featIndexes;
-
-  /// About page: featBookmarks.
-  ///
-  /// In en, this message translates to:
-  /// **'Bookmarks and automatic resume on your last-read page'**
-  String get featBookmarks;
-
-  /// About page: featBrightness.
-  ///
-  /// In en, this message translates to:
-  /// **'In-app brightness dimming for night reading'**
-  String get featBrightness;
-
-  /// About page: techFramework.
-  ///
-  /// In en, this message translates to:
-  /// **'Framework'**
-  String get techFramework;
-
-  /// About page: techState.
-  ///
-  /// In en, this message translates to:
-  /// **'State'**
-  String get techState;
-
-  /// About page: techRendering.
-  ///
-  /// In en, this message translates to:
-  /// **'Rendering'**
-  String get techRendering;
-
-  /// About page: techImagesLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Images'**
-  String get techImagesLabel;
-
-  /// About page: techPagesLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Pages'**
-  String get techPagesLabel;
-
-  /// About page: aboutCreditsShort.
-  ///
-  /// In en, this message translates to:
-  /// **'© Quran Quorum\nAll rights reserved.'**
-  String get aboutCreditsShort;
-
-  /// AppBar title of the Juz index page.
-  ///
-  /// In en, this message translates to:
-  /// **'Juz\' Index'**
-  String get juzIndexTitle;
-
-  /// themeSystem (page layout / theme feature).
-  ///
-  /// In en, this message translates to:
-  /// **'System'**
-  String get themeSystem;
-
-  /// navPageLayout (page layout / theme feature).
-  ///
-  /// In en, this message translates to:
-  /// **'Page Layout'**
-  String get navPageLayout;
-
-  /// pageLayoutTitle (page layout / theme feature).
-  ///
-  /// In en, this message translates to:
-  /// **'Page layout'**
-  String get pageLayoutTitle;
-
-  /// layoutBorders (page layout / theme feature).
-  ///
-  /// In en, this message translates to:
-  /// **'Borders & ornaments'**
-  String get layoutBorders;
-
-  /// layoutMargins (page layout / theme feature).
+  /// No description provided for @margins.
   ///
   /// In en, this message translates to:
   /// **'Margins'**
-  String get layoutMargins;
+  String get margins;
 
-  /// layoutHeader (page layout / theme feature).
+  /// No description provided for @header.
   ///
   /// In en, this message translates to:
-  /// **'Sūrah header'**
-  String get layoutHeader;
+  /// **'Sūrah name'**
+  String get header;
 
-  /// layoutFooter (page layout / theme feature).
+  /// No description provided for @pageNumber.
   ///
   /// In en, this message translates to:
   /// **'Page number'**
-  String get layoutFooter;
+  String get pageNumber;
 
-  /// pageColourLightOnly (page layout / theme feature).
+  /// No description provided for @reading.
   ///
   /// In en, this message translates to:
-  /// **'Page colour applies to the Light theme. Dark and OLED use their own night palette.'**
-  String get pageColourLightOnly;
+  /// **'Reading'**
+  String get reading;
 
-  /// featLayout (page layout / theme feature).
+  /// No description provided for @direction.
   ///
   /// In en, this message translates to:
-  /// **'Show or hide borders, margins, the sūrah header and the page number'**
-  String get featLayout;
+  /// **'Pages move'**
+  String get direction;
 
-  /// Keyboard shortcuts / zoom: actNextPage.
+  /// No description provided for @directionSideways.
   ///
   /// In en, this message translates to:
-  /// **'Next page'**
-  String get actNextPage;
+  /// **'Sideways'**
+  String get directionSideways;
 
-  /// Keyboard shortcuts / zoom: actPrevPage.
+  /// No description provided for @directionUpDown.
   ///
   /// In en, this message translates to:
-  /// **'Previous page'**
-  String get actPrevPage;
+  /// **'Up and down'**
+  String get directionUpDown;
 
-  /// Keyboard shortcuts / zoom: actFirstPage.
+  /// No description provided for @turning.
   ///
   /// In en, this message translates to:
-  /// **'First page'**
-  String get actFirstPage;
+  /// **'Turning'**
+  String get turning;
 
-  /// Keyboard shortcuts / zoom: actLastPage.
+  /// No description provided for @turningPage.
   ///
   /// In en, this message translates to:
-  /// **'Last page'**
-  String get actLastPage;
+  /// **'One page at a time'**
+  String get turningPage;
 
-  /// Keyboard shortcuts / zoom: actNextSurah.
+  /// No description provided for @turningContinuous.
   ///
   /// In en, this message translates to:
-  /// **'Next sūrah'**
-  String get actNextSurah;
+  /// **'Continuous'**
+  String get turningContinuous;
 
-  /// Keyboard shortcuts / zoom: actPrevSurah.
+  /// No description provided for @pagesShown.
   ///
   /// In en, this message translates to:
-  /// **'Previous sūrah'**
-  String get actPrevSurah;
+  /// **'Pages shown'**
+  String get pagesShown;
 
-  /// Keyboard shortcuts / zoom: actNextJuz.
+  /// No description provided for @one.
   ///
   /// In en, this message translates to:
-  /// **'Next juzʾ'**
-  String get actNextJuz;
+  /// **'One'**
+  String get one;
 
-  /// Keyboard shortcuts / zoom: actPrevJuz.
+  /// No description provided for @two.
   ///
   /// In en, this message translates to:
-  /// **'Previous juzʾ'**
-  String get actPrevJuz;
+  /// **'Two'**
+  String get two;
 
-  /// Keyboard shortcuts / zoom: actGoToPage.
+  /// No description provided for @more.
   ///
   /// In en, this message translates to:
-  /// **'Go to page'**
-  String get actGoToPage;
+  /// **'More'**
+  String get more;
 
-  /// Keyboard shortcuts / zoom: actZoomIn.
+  /// No description provided for @language.
   ///
   /// In en, this message translates to:
-  /// **'Zoom in'**
-  String get actZoomIn;
+  /// **'Language'**
+  String get language;
 
-  /// Keyboard shortcuts / zoom: actZoomOut.
+  /// No description provided for @shortcuts.
   ///
   /// In en, this message translates to:
-  /// **'Zoom out'**
-  String get actZoomOut;
+  /// **'Keyboard shortcuts'**
+  String get shortcuts;
 
-  /// Keyboard shortcuts / zoom: actZoomReset.
+  /// No description provided for @shortcutsHint.
   ///
   /// In en, this message translates to:
-  /// **'Reset zoom'**
-  String get actZoomReset;
+  /// **'Click a key to change it. Ctrl and the wheel, or a pinch, zooms.'**
+  String get shortcutsHint;
 
-  /// Keyboard shortcuts / zoom: actToggleZoom.
+  /// No description provided for @shortcutsReset.
   ///
   /// In en, this message translates to:
-  /// **'Zoom mode'**
-  String get actToggleZoom;
+  /// **'Restore default'**
+  String get shortcutsReset;
 
-  /// Keyboard shortcuts / zoom: actToggleBookmark.
+  /// No description provided for @shortcutsResetAll.
   ///
   /// In en, this message translates to:
-  /// **'Bookmark this page'**
-  String get actToggleBookmark;
+  /// **'Restore all'**
+  String get shortcutsResetAll;
 
-  /// Keyboard shortcuts / zoom: actCycleTheme.
+  /// No description provided for @shortcutsAdd.
   ///
   /// In en, this message translates to:
-  /// **'Switch theme'**
-  String get actCycleTheme;
+  /// **'Add a key'**
+  String get shortcutsAdd;
 
-  /// Keyboard shortcuts / zoom: actMenu.
+  /// No description provided for @shortcutsPress.
   ///
   /// In en, this message translates to:
-  /// **'Menu'**
-  String get actMenu;
+  /// **'Press the keys to use'**
+  String get shortcutsPress;
 
-  /// Keyboard shortcuts / zoom: actDirection.
+  /// No description provided for @shortcutsTaken.
   ///
   /// In en, this message translates to:
-  /// **'Scroll direction'**
-  String get actDirection;
+  /// **'{key} is used for “{other}”. Use it here instead?'**
+  String shortcutsTaken(String key, String other);
 
-  /// Keyboard shortcuts / zoom: actScrollMode.
+  /// No description provided for @replace.
   ///
   /// In en, this message translates to:
-  /// **'Scroll / swipe mode'**
-  String get actScrollMode;
+  /// **'Use it here'**
+  String get replace;
 
-  /// Keyboard shortcuts / zoom: groupNavigate.
+  /// No description provided for @cancel.
   ///
   /// In en, this message translates to:
-  /// **'Navigate'**
-  String get groupNavigate;
+  /// **'Cancel'**
+  String get cancel;
 
-  /// Keyboard shortcuts / zoom: groupZoom.
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @aboutText.
+  ///
+  /// In en, this message translates to:
+  /// **'All 604 pages of the Nigerian mushaf, in the reading of Warsh, with its coloured marks and ornaments. Every page stays sharp at any size.'**
+  String get aboutText;
+
+  /// No description provided for @aboutBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by Quran Quorum'**
+  String get aboutBy;
+
+  /// No description provided for @aboutRights.
+  ///
+  /// In en, this message translates to:
+  /// **'The rights to the script of the Nigerian mushaf belong to its custodians.'**
+  String get aboutRights;
+
+  /// No description provided for @licences.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get licences;
+
+  /// No description provided for @loadingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The mushaf could not be loaded'**
+  String get loadingFailed;
+
+  /// No description provided for @groupMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving around'**
+  String get groupMove;
+
+  /// No description provided for @groupOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening'**
+  String get groupOpen;
+
+  /// No description provided for @zoom.
   ///
   /// In en, this message translates to:
   /// **'Zoom'**
-  String get groupZoom;
+  String get zoom;
 
-  /// Keyboard shortcuts / zoom: groupOpen.
+  /// No description provided for @zoomIn.
   ///
   /// In en, this message translates to:
-  /// **'Open'**
-  String get groupOpen;
+  /// **'Zoom in'**
+  String get zoomIn;
 
-  /// Keyboard shortcuts / zoom: groupView.
+  /// No description provided for @zoomOut.
   ///
   /// In en, this message translates to:
-  /// **'View'**
-  String get groupView;
+  /// **'Zoom out'**
+  String get zoomOut;
 
-  /// Keyboard shortcuts / zoom: navShortcuts.
+  /// No description provided for @zoomReset.
   ///
   /// In en, this message translates to:
-  /// **'Shortcuts'**
-  String get navShortcuts;
+  /// **'Normal size'**
+  String get zoomReset;
 
-  /// Keyboard shortcuts / zoom: shortcutsTitle.
+  /// No description provided for @nextPage.
   ///
   /// In en, this message translates to:
-  /// **'Keyboard shortcuts'**
-  String get shortcutsTitle;
+  /// **'Next page'**
+  String get nextPage;
 
-  /// Keyboard shortcuts / zoom: shortcutsIntro.
+  /// No description provided for @prevPage.
   ///
   /// In en, this message translates to:
-  /// **'Click a key to change it, or + to add another. Ctrl + scroll (or a trackpad pinch) zooms the page.'**
-  String get shortcutsIntro;
+  /// **'Previous page'**
+  String get prevPage;
 
-  /// Keyboard shortcuts / zoom: shortcutsResetAll.
+  /// No description provided for @firstPage.
   ///
   /// In en, this message translates to:
-  /// **'Reset all'**
-  String get shortcutsResetAll;
+  /// **'First page'**
+  String get firstPage;
 
-  /// Keyboard shortcuts / zoom: shortcutsAdd.
+  /// No description provided for @lastPage.
   ///
   /// In en, this message translates to:
-  /// **'Add'**
-  String get shortcutsAdd;
+  /// **'Last page'**
+  String get lastPage;
 
-  /// Keyboard shortcuts / zoom: shortcutsReset.
+  /// No description provided for @nextSurah.
   ///
   /// In en, this message translates to:
-  /// **'Reset to default'**
-  String get shortcutsReset;
+  /// **'Next sūrah'**
+  String get nextSurah;
 
-  /// Keyboard shortcuts / zoom: shortcutsConflict.
+  /// No description provided for @prevSurah.
   ///
   /// In en, this message translates to:
-  /// **'This key is used by “{owner}”. Use it for “{action}” instead?'**
-  String shortcutsConflict(String owner, String action);
+  /// **'Previous sūrah'**
+  String get prevSurah;
 
-  /// Keyboard shortcuts / zoom: shortcutsReplace.
+  /// No description provided for @nextJuz.
   ///
   /// In en, this message translates to:
-  /// **'Replace'**
-  String get shortcutsReplace;
+  /// **'Next juz'**
+  String get nextJuz;
 
-  /// Keyboard shortcuts / zoom: shortcutsPressKeys.
+  /// No description provided for @prevJuz.
   ///
   /// In en, this message translates to:
-  /// **'Press the keys you want to use…\n(Esc to cancel)'**
-  String get shortcutsPressKeys;
+  /// **'Previous juz'**
+  String get prevJuz;
 
-  /// Keyboard shortcuts / zoom: shortcutsHelpTitle.
+  /// No description provided for @showBars.
   ///
   /// In en, this message translates to:
-  /// **'Keyboard shortcuts'**
-  String get shortcutsHelpTitle;
+  /// **'Show or hide the bars'**
+  String get showBars;
 
-  /// Keyboard shortcuts / zoom: shortcutsCustomize.
+  /// No description provided for @offlineSave.
   ///
   /// In en, this message translates to:
-  /// **'Customise…'**
-  String get shortcutsCustomize;
+  /// **'Save for reading offline'**
+  String get offlineSave;
 
-  /// Keyboard shortcuts / zoom: goToPageHint.
+  /// No description provided for @offlineSaved.
   ///
   /// In en, this message translates to:
-  /// **'1 – {max}'**
-  String goToPageHint(int max);
+  /// **'Saved: works without internet'**
+  String get offlineSaved;
 
-  /// Keyboard shortcuts / zoom: goToPageGo.
+  /// No description provided for @pageN.
   ///
   /// In en, this message translates to:
-  /// **'Go'**
-  String get goToPageGo;
+  /// **'Page {n}'**
+  String pageN(String n);
+
+  /// No description provided for @juzN.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz {n}'**
+  String juzN(String n);
+
+  /// No description provided for @versesN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 verse} other{{n} verses}}'**
+  String versesN(int n);
+
+  /// No description provided for @resultsN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 result} other{{n} results}}'**
+  String resultsN(int n);
 }
 
 class _AppLocalizationsDelegate

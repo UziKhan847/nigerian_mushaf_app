@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The app's own icon set, drawn as paths on a 24-unit grid with a shared
 /// 1.75 stroke and rounded joins. Accents borrow from Hausa/Arewa
@@ -46,7 +46,8 @@ enum HIcons {
   book,
   code,
   keyboard,
-  goTo,
+  plus,
+  undo,
 }
 
 /// Draws an [HIcons] glyph. Colour and size default to the ambient
@@ -379,11 +380,18 @@ void _draw(HIcons icon, Canvas c, Paint s, Paint f) {
       }
       _lines(c, s, [8, 14.2, 16, 14.2]);
 
-    case HIcons.goTo:
-      // A page with an arrow pointing into it.
-      c.drawRRect(RRect.fromLTRBR(3, 3, 13, 21, const Radius.circular(2)), s);
-      _lines(c, s, [21, 12, 9, 12]);
-      _poly(c, s, [12.5, 8.5, 9, 12, 12.5, 15.5]);
+    case HIcons.plus:
+      _lines(c, s, [12, 5, 12, 19, 5, 12, 19, 12]);
+
+    case HIcons.undo:
+      _poly(c, s, [8.5, 4.5, 4.5, 8.5, 8.5, 12.5]);
+      c.drawPath(
+          Path()
+            ..moveTo(4.5, 8.5)
+            ..lineTo(14, 8.5)
+            ..arcToPoint(const Offset(14, 19), radius: const Radius.circular(5.25))
+            ..lineTo(8, 19),
+          s);
 
     case HIcons.code:
       _poly(c, s, [8, 6.5, 2.75, 12, 8, 17.5]);

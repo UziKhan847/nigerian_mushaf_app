@@ -40,11 +40,29 @@ static void my_application_activate(GApplication* application) {
   if (use_header_bar) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
     gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "nigerian_mushaf_app");
+    gtk_header_bar_set_title(header_bar, "Nigerian Mushaf");
     gtk_header_bar_set_show_close_button(header_bar, TRUE);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
   } else {
-    gtk_window_set_title(window, "nigerian_mushaf_app");
+    gtk_window_set_title(window, "Nigerian Mushaf");
+  }
+
+  // Window icon (title bar, panel/taskbar, Alt+Tab). Set on the window
+  // itself so it shows even when no .desktop file is installed, e.g. when
+  // running the AppImage directly. The file is installed by CMake next to
+  // the executable: <bundle>/data/app_icon.png.
+  {
+    g_autofree gchar* exe = g_file_read_link("/proc/self/exe", nullptr);
+    if (exe != nullptr) {
+      g_autofree gchar* dir = g_path_get_dirname(exe);
+      g_autofree gchar* icon = g_build_filename(dir, "data", "app_icon.png", nullptr);
+      g_autoptr(GError) error = nullptr;
+      if (!gtk_window_set_icon_from_file(window, icon, &error)) {
+        g_warning("Could not load window icon %s: %s", icon, error->message);
+      } else {
+        gtk_window_set_default_icon_from_file(icon, nullptr);
+      }
+    }
   }
 
   gtk_window_set_default_size(window, 1280, 720);

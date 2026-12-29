@@ -12,126 +12,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'المصحف النيجيري';
 
   @override
-  String get appSubtitle => 'المصحف النيجيري';
+  String get search => 'بحث';
 
   @override
-  String get appBy => 'بواسطة Quran Quorum';
+  String get searchHint => 'كلمة أو سورة أو صفحة أو ٢:٢٥٥';
 
   @override
-  String get navSearch => 'بحث';
+  String get searchHelp =>
+      'اكتب بالتشكيل أو بدونه، والإملاء المعتاد مقبول أيضًا.';
 
   @override
-  String get navPageIndex => 'الصفحات';
+  String get searchNone => 'لا توجد نتائج';
 
   @override
-  String get navSurahIndex => 'السور';
+  String get index => 'الفهرس';
 
   @override
-  String get navVerseIndex => 'الآيات';
+  String get surahs => 'السور';
 
   @override
-  String get navTheme => 'السمة';
+  String get juzs => 'الأجزاء';
 
   @override
-  String get navPageColour => 'لون\nالصفحة';
+  String get pages => 'الصفحات';
 
   @override
-  String get navVertical => 'عمودي';
+  String get bookmarks => 'العلامات';
 
   @override
-  String get navHorizontal => 'أفقي';
+  String get bookmarkAdd => 'وضع علامة على الصفحة';
 
   @override
-  String get navScrollMode => 'وضع\nالتمرير';
-
-  @override
-  String get navSwipeMode => 'وضع\nالسحب';
-
-  @override
-  String get navDualPage => 'صفحتان';
-
-  @override
-  String get navAbout => 'حول';
-
-  @override
-  String get navZoomPage => 'تكبير';
-
-  @override
-  String get navExitZoom => 'إنهاء\nالتكبير';
-
-  @override
-  String get navBookmarks => 'العلامات';
-
-  @override
-  String get navBrightness => 'السطوع';
-
-  @override
-  String get navJuzIndex => 'الأجزاء';
-
-  @override
-  String get navLanguage => 'اللغة';
-
-  @override
-  String get languagePickerTitle => 'اللغة';
-
-  @override
-  String get surahIndexTitle => 'فهرس السور';
-
-  @override
-  String get pageIndexTitle => 'فهرس الصفحات';
-
-  @override
-  String get verseIndexTitle => 'فهرس الآيات';
-
-  @override
-  String headerSurah(String name) {
-    return 'سُورَة $name';
-  }
-
-  @override
-  String headerJuz(String num) {
-    return 'جُزْء $num';
-  }
-
-  @override
-  String juzListTitle(int num) {
-    return 'الجزء $num';
-  }
-
-  @override
-  String juzStartsAt(String location) {
-    return 'يبدأ عند $location';
-  }
-
-  @override
-  String get bookmarksTitle => 'العلامات المرجعية';
-
-  @override
-  String bookmarkAdd(int page) {
-    return 'حفظ هذه الصفحة ($page)';
-  }
-
-  @override
-  String bookmarkRemove(int page) {
-    return 'إزالة هذه الصفحة ($page)';
-  }
+  String get bookmarkRemove => 'إزالة العلامة';
 
   @override
   String get bookmarksEmpty => 'لا توجد علامات بعد';
 
   @override
-  String bookmarkPage(int page) {
-    return 'صفحة $page';
-  }
+  String get appearance => 'المظهر';
 
   @override
-  String get brightnessTitle => 'السطوع';
+  String get theme => 'السمة';
 
   @override
-  String get brightnessHint => 'يخفّت الصفحة للقراءة المريحة ليلاً.';
-
-  @override
-  String get themePickerTitle => 'اختر السمة';
+  String get themeSystem => 'تلقائي';
 
   @override
   String get themeLight => 'فاتح';
@@ -140,302 +64,224 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeDark => 'داكن';
 
   @override
-  String get themeWhite => 'أبيض';
+  String get themeOled => 'أسود';
 
   @override
-  String get themeYellowCream => 'كريمي';
+  String get pageColour => 'لون الصفحة';
 
   @override
-  String get themeOled => 'أسود OLED';
+  String get pageColourNote => 'يُستخدم مع السمة الفاتحة';
 
   @override
-  String get themeCustom => 'مخصص';
+  String get brightness => 'السطوع';
 
   @override
-  String get colourPickerTitle => 'لون خلفية الصفحة';
+  String get page => 'الصفحة';
 
   @override
-  String get colourPickerHue => 'التدرّج';
+  String get design => 'التصميم';
 
   @override
-  String get colourPickerSaturation => 'التشبّع';
+  String get designClassic => 'تقليدي';
 
   @override
-  String get colourPickerLightness => 'الإضاءة';
+  String get designTop => 'سطر علوي';
 
   @override
-  String get colourPickerPresets => 'الإعدادات الجاهزة';
+  String get borders => 'الإطارات والزخارف';
 
   @override
-  String get searchHint => 'ابحث في المصحف…';
+  String get margins => 'الهوامش';
 
   @override
-  String get searchModeQiyas => 'قياسي';
+  String get header => 'اسم السورة';
 
   @override
-  String get searchModeUthmani => 'عثماني';
+  String get pageNumber => 'رقم الصفحة';
 
   @override
-  String get searchModeRoot => 'الجذر';
+  String get reading => 'القراءة';
 
   @override
-  String searchResultCount(int count) {
+  String get direction => 'حركة الصفحات';
+
+  @override
+  String get directionSideways => 'أفقيًّا';
+
+  @override
+  String get directionUpDown => 'عموديًّا';
+
+  @override
+  String get turning => 'التقليب';
+
+  @override
+  String get turningPage => 'صفحة صفحة';
+
+  @override
+  String get turningContinuous => 'متواصل';
+
+  @override
+  String get pagesShown => 'عدد الصفحات';
+
+  @override
+  String get one => 'واحدة';
+
+  @override
+  String get two => 'اثنتان';
+
+  @override
+  String get more => 'المزيد';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get shortcuts => 'اختصارات لوحة المفاتيح';
+
+  @override
+  String get shortcutsHint =>
+      'انقر على مفتاح لتغييره. التكبير بمفتاح Ctrl مع العجلة أو بإصبعين.';
+
+  @override
+  String get shortcutsReset => 'استعادة الافتراضي';
+
+  @override
+  String get shortcutsResetAll => 'استعادة الكل';
+
+  @override
+  String get shortcutsAdd => 'إضافة مفتاح';
+
+  @override
+  String get shortcutsPress => 'اضغط المفاتيح المطلوبة';
+
+  @override
+  String shortcutsTaken(String key, String other) {
+    return 'المفتاح $key مستخدم لـ«$other». هل تريد استخدامه هنا بدلًا من ذلك؟';
+  }
+
+  @override
+  String get replace => 'استخدامه هنا';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get clear => 'مسح';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get about => 'حول التطبيق';
+
+  @override
+  String get aboutText =>
+      'صفحات المصحف النيجيري كاملةً، وعددها ٦٠٤ صفحات، برواية ورش، بعلاماته الملوّنة وزخارفه. وتبقى كل صفحة واضحة مهما كبّرتها.';
+
+  @override
+  String get aboutBy => 'من إعداد Quran Quorum';
+
+  @override
+  String get aboutRights => 'حقوق خط المصحف النيجيري محفوظة لأصحابه.';
+
+  @override
+  String get licences => 'تراخيص المصادر المفتوحة';
+
+  @override
+  String get loadingFailed => 'تعذّر تحميل المصحف';
+
+  @override
+  String get groupMove => 'التنقل';
+
+  @override
+  String get groupOpen => 'الفتح';
+
+  @override
+  String get zoom => 'التكبير';
+
+  @override
+  String get zoomIn => 'تكبير';
+
+  @override
+  String get zoomOut => 'تصغير';
+
+  @override
+  String get zoomReset => 'الحجم المعتاد';
+
+  @override
+  String get nextPage => 'الصفحة التالية';
+
+  @override
+  String get prevPage => 'الصفحة السابقة';
+
+  @override
+  String get firstPage => 'الصفحة الأولى';
+
+  @override
+  String get lastPage => 'الصفحة الأخيرة';
+
+  @override
+  String get nextSurah => 'السورة التالية';
+
+  @override
+  String get prevSurah => 'السورة السابقة';
+
+  @override
+  String get nextJuz => 'الجزء التالي';
+
+  @override
+  String get prevJuz => 'الجزء السابق';
+
+  @override
+  String get showBars => 'إظهار الشريطين أو إخفاؤهما';
+
+  @override
+  String get offlineSave => 'حفظ للقراءة دون إنترنت';
+
+  @override
+  String get offlineSaved => 'تم الحفظ: يعمل دون إنترنت';
+
+  @override
+  String pageN(String n) {
+    return 'صفحة $n';
+  }
+
+  @override
+  String juzN(String n) {
+    return 'الجزء $n';
+  }
+
+  @override
+  String versesN(int n) {
     String _temp0 = intl.Intl.pluralLogic(
-      count,
+      n,
       locale: localeName,
-      other: '$count نتائج',
-      one: 'نتيجة واحدة',
-      zero: 'لا نتائج',
+      other: '$n آية',
+      many: '$n آية',
+      few: '$n آيات',
+      two: 'آيتان',
+      one: 'آية واحدة',
     );
     return '$_temp0';
   }
 
   @override
-  String get searchNoResults => 'لا توجد نتائج مطابقة';
-
-  @override
-  String searchLoadMore(int remaining) {
-    return 'تحميل المزيد  (متبقٍّ $remaining)';
+  String resultsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n نتيجة',
+      many: '$n نتيجة',
+      few: '$n نتائج',
+      two: 'نتيجتان',
+      one: 'نتيجة واحدة',
+    );
+    return '$_temp0';
   }
-
-  @override
-  String get searchHintQiyas =>
-      'اكتب نصًّا عربيًّا للبحث بالإملاء القياسي.\n\nيتم تجاهل التشكيل عدا حروف المدّ الصغيرة.';
-
-  @override
-  String get searchHintUthmani =>
-      'اكتب نصًّا عربيًّا للبحث بالرسم العثماني.\n\nتُزال جميع علامات التشكيل قبل المطابقة.';
-
-  @override
-  String get searchHintRoot =>
-      'اكتب جذرًا أو أصلًا لإيجاد جميع الصيغ المتعلقة.\n\nتُزال السوابق واللواحق الشائعة تلقائيًّا.';
-
-  @override
-  String verseLocation(String surah, int verse, int page) {
-    return 'سورة $surah  ·  آية $verse  ·  صفحة $page';
-  }
-
-  @override
-  String verseHeaderLocation(String surah) {
-    return 'ترويسة سورة · $surah';
-  }
-
-  @override
-  String surahPageRange(int first, int last, int verses) {
-    return 'صفحات $first–$last  ·  $verses آية';
-  }
-
-  @override
-  String get aboutTitle => 'حول';
-
-  @override
-  String get aboutSectionAbout => 'حول';
-
-  @override
-  String get aboutSectionFeatures => 'الميزات';
-
-  @override
-  String get aboutSectionTechnical => 'تقني';
-
-  @override
-  String get aboutSectionCredits => 'شكر وتقدير';
-
-  @override
-  String get aboutDescription =>
-      'يعرض تطبيق المصحف النيجيري جميع صفحات المصحف النيجيري البالغة 604 صفحة كصور عالية الدقة، محافظًا بأمانة على الألوان الأصلية والتذهيب وعلامات التشكيل والرسم المغربي المميّز للتقليد النيجيري. تُعرض كل صفحة بطبقتين — الحبر والزخرفة الملوّنة — بحيث تستطيع السمات مثل الداكن وOLED إعادة تلوين النص دون المساس بالحدود الزخرفية.\n\nالمصحف النيجيري من أكثر المخطوطات القرآنية استخدامًا في غرب إفريقيا، ويعكس خطه المغربي الفريد قرونًا من العلم القرآني في غرب إفريقيا.';
-
-  @override
-  String get aboutCreditsBody =>
-      'تطوير Quran Quorum\n\nالمصحف النيجيري مخطوط مقدّس ضارب الجذور في التقليد القرآني لغرب إفريقيا. وقد حرصنا على تمثيله رقميًّا بأقصى عناية وأمانة.\n\nجميع الحقوق المتعلقة بخطّ المصحف النيجيري تعود إلى أصحابها من القائمين عليه والمجتمعات العلمية.\n\n© Quran Quorum. جميع الحقوق محفوظة.';
-
-  @override
-  String get loadingFailed => 'فشل تحميل بيانات المصحف';
-
-  @override
-  String get featImages =>
-      'تُعرض كل صفحة كصورة عالية الدقة بطبقتين منفصلتين للحبر والزخرفة';
-
-  @override
-  String get featThemes => 'السمات: فاتح، أبيض، كريمي، داكن، أسود OLED، ومخصص';
-
-  @override
-  String get featModes =>
-      'قراءة عمودية أو أفقية مع تمرير سلس أو سحب صفحة بصفحة';
-
-  @override
-  String get featDualZoom => 'عرض صفحتين ووضع قراءة بالتكبير';
-
-  @override
-  String get featSearch => 'بحث في النص الكامل بأنماط قياسي وعثماني والجذر';
-
-  @override
-  String get featIndexes => 'فهارس السور والصفحات والآيات للتنقل السريع';
-
-  @override
-  String get featBookmarks =>
-      'علامات مرجعية واستئناف تلقائي عند آخر صفحة قُرئت';
-
-  @override
-  String get featBrightness => 'تخفيت السطوع داخل التطبيق للقراءة الليلية';
-
-  @override
-  String get techFramework => 'الإطار';
-
-  @override
-  String get techState => 'الحالة';
-
-  @override
-  String get techRendering => 'العرض';
-
-  @override
-  String get techImagesLabel => 'الصور';
-
-  @override
-  String get techPagesLabel => 'الصفحات';
-
-  @override
-  String get aboutCreditsShort => '© Quran Quorum\nجميع الحقوق محفوظة.';
-
-  @override
-  String get juzIndexTitle => 'فهرس الأجزاء';
-
-  @override
-  String get themeSystem => 'النظام';
-
-  @override
-  String get navPageLayout => 'تخطيط الصفحة';
-
-  @override
-  String get pageLayoutTitle => 'تخطيط الصفحة';
-
-  @override
-  String get layoutBorders => 'الإطارات والزخارف';
-
-  @override
-  String get layoutMargins => 'الهوامش';
-
-  @override
-  String get layoutHeader => 'ترويسة السورة';
-
-  @override
-  String get layoutFooter => 'رقم الصفحة';
-
-  @override
-  String get pageColourLightOnly =>
-      'يُطبَّق لون الصفحة على السمة الفاتحة. تستخدم السمتان الداكنة وOLED ألوانهما الليلية.';
-
-  @override
-  String get featLayout =>
-      'إظهار أو إخفاء الإطارات والهوامش وترويسة السورة ورقم الصفحة';
-
-  @override
-  String get actNextPage => 'الصفحة التالية';
-
-  @override
-  String get actPrevPage => 'الصفحة السابقة';
-
-  @override
-  String get actFirstPage => 'الصفحة الأولى';
-
-  @override
-  String get actLastPage => 'الصفحة الأخيرة';
-
-  @override
-  String get actNextSurah => 'السورة التالية';
-
-  @override
-  String get actPrevSurah => 'السورة السابقة';
-
-  @override
-  String get actNextJuz => 'الجزء التالي';
-
-  @override
-  String get actPrevJuz => 'الجزء السابق';
-
-  @override
-  String get actGoToPage => 'الانتقال إلى صفحة';
-
-  @override
-  String get actZoomIn => 'تكبير';
-
-  @override
-  String get actZoomOut => 'تصغير';
-
-  @override
-  String get actZoomReset => 'إعادة ضبط التكبير';
-
-  @override
-  String get actToggleZoom => 'وضع التكبير';
-
-  @override
-  String get actToggleBookmark => 'وضع علامة على هذه الصفحة';
-
-  @override
-  String get actCycleTheme => 'تبديل السمة';
-
-  @override
-  String get actMenu => 'القائمة';
-
-  @override
-  String get actDirection => 'اتجاه التمرير';
-
-  @override
-  String get actScrollMode => 'وضع التمرير / السحب';
-
-  @override
-  String get groupNavigate => 'التنقل';
-
-  @override
-  String get groupZoom => 'التكبير';
-
-  @override
-  String get groupOpen => 'فتح';
-
-  @override
-  String get groupView => 'العرض';
-
-  @override
-  String get navShortcuts => 'الاختصارات';
-
-  @override
-  String get shortcutsTitle => 'اختصارات لوحة المفاتيح';
-
-  @override
-  String get shortcutsIntro =>
-      'انقر على مفتاح لتغييره، أو على + لإضافة آخر. Ctrl مع التمرير (أو القرص على لوحة اللمس) يكبّر الصفحة.';
-
-  @override
-  String get shortcutsResetAll => 'إعادة ضبط الكل';
-
-  @override
-  String get shortcutsAdd => 'إضافة';
-
-  @override
-  String get shortcutsReset => 'إعادة إلى الافتراضي';
-
-  @override
-  String shortcutsConflict(String owner, String action) {
-    return 'هذا المفتاح مستخدم لـ «$owner». هل تريد استخدامه لـ «$action» بدلًا من ذلك؟';
-  }
-
-  @override
-  String get shortcutsReplace => 'استبدال';
-
-  @override
-  String get shortcutsPressKeys =>
-      'اضغط المفاتيح التي تريد استخدامها…\n(Esc للإلغاء)';
-
-  @override
-  String get shortcutsHelpTitle => 'اختصارات لوحة المفاتيح';
-
-  @override
-  String get shortcutsCustomize => 'تخصيص…';
-
-  @override
-  String goToPageHint(int max) {
-    return '١ – $max';
-  }
-
-  @override
-  String get goToPageGo => 'انتقال';
 }

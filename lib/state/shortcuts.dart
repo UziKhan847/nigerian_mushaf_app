@@ -7,8 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/icons/heritage_icons.dart';
 
-/// Desktop-like = native Linux/Windows/macOS, or the web on a desktop OS
-/// (defaultTargetPlatform reflects the browser's OS on web).
+/// Linux, Windows or macOS: there's a keyboard to give shortcuts to.
 bool get isDesktopLike => switch (defaultTargetPlatform) {
       TargetPlatform.linux || TargetPlatform.windows || TargetPlatform.macOS => true,
       _ => false,
@@ -16,89 +15,91 @@ bool get isDesktopLike => switch (defaultTargetPlatform) {
 
 bool get _isMac => defaultTargetPlatform == TargetPlatform.macOS;
 
-enum ActionGroup { navigate, zoom, open, view }
+enum ActionGroup { move, zoom, open, page }
 
 /// Everything the reader can do from the keyboard.
 enum ReaderAction {
-  nextPage(ActionGroup.navigate, HIcons.chevronLeft),
-  prevPage(ActionGroup.navigate, HIcons.chevronRight),
-  firstPage(ActionGroup.navigate, HIcons.book),
-  lastPage(ActionGroup.navigate, HIcons.book),
-  nextSurah(ActionGroup.navigate, HIcons.surahs),
-  prevSurah(ActionGroup.navigate, HIcons.surahs),
-  nextJuz(ActionGroup.navigate, HIcons.juz),
-  prevJuz(ActionGroup.navigate, HIcons.juz),
-  goToPage(ActionGroup.navigate, HIcons.goTo),
+  nextPage(ActionGroup.move, HIcons.chevronLeft),
+  prevPage(ActionGroup.move, HIcons.chevronRight),
+  firstPage(ActionGroup.move, HIcons.book),
+  lastPage(ActionGroup.move, HIcons.book),
+  nextSurah(ActionGroup.move, HIcons.surahs),
+  prevSurah(ActionGroup.move, HIcons.surahs),
+  nextJuz(ActionGroup.move, HIcons.juz),
+  prevJuz(ActionGroup.move, HIcons.juz),
 
   zoomIn(ActionGroup.zoom, HIcons.zoomIn),
   zoomOut(ActionGroup.zoom, HIcons.zoomOut),
-  zoomReset(ActionGroup.zoom, HIcons.zoomOut),
-  toggleZoom(ActionGroup.zoom, HIcons.zoomIn),
+  zoomReset(ActionGroup.zoom, HIcons.pages),
 
+  menu(ActionGroup.open, HIcons.knot),
   search(ActionGroup.open, HIcons.search),
   surahIndex(ActionGroup.open, HIcons.surahs),
   juzIndex(ActionGroup.open, HIcons.juz),
   pageIndex(ActionGroup.open, HIcons.pages),
-  verseIndex(ActionGroup.open, HIcons.verses),
-  toggleBookmark(ActionGroup.open, HIcons.bookmark),
   bookmarks(ActionGroup.open, HIcons.bookmarkFilled),
+  appearance(ActionGroup.open, HIcons.palette),
   pageLayout(ActionGroup.open, HIcons.pageLayout),
-  cycleTheme(ActionGroup.open, HIcons.moon),
-  menu(ActionGroup.open, HIcons.knot),
+  reading(ActionGroup.open, HIcons.dualPage),
+  more(ActionGroup.open, HIcons.info),
   help(ActionGroup.open, HIcons.keyboard),
 
-  dualPage(ActionGroup.view, HIcons.dualPage),
-  direction(ActionGroup.view, HIcons.vertical),
-  scrollMode(ActionGroup.view, HIcons.scrollMode),
-  toggleBorders(ActionGroup.view, HIcons.knot),
-  toggleMargins(ActionGroup.view, HIcons.pages),
-  toggleHeader(ActionGroup.view, HIcons.surahs),
-  toggleFooter(ActionGroup.view, HIcons.verses);
+  toggleBookmark(ActionGroup.page, HIcons.bookmark),
+  cycleTheme(ActionGroup.page, HIcons.moon),
+  dualPage(ActionGroup.page, HIcons.dualPage),
+  direction(ActionGroup.page, HIcons.vertical),
+  scrollMode(ActionGroup.page, HIcons.scrollMode),
+  toggleDesign(ActionGroup.page, HIcons.pageLayout),
+  toggleBorders(ActionGroup.page, HIcons.knot),
+  toggleMargins(ActionGroup.page, HIcons.pages),
+  toggleHeader(ActionGroup.page, HIcons.surahs),
+  toggleFooter(ActionGroup.page, HIcons.verses);
 
   const ReaderAction(this.group, this.icon);
   final ActionGroup group;
   final HIcons icon;
 
   String label(AppLocalizations l) => switch (this) {
-        nextPage => l.actNextPage,
-        prevPage => l.actPrevPage,
-        firstPage => l.actFirstPage,
-        lastPage => l.actLastPage,
-        nextSurah => l.actNextSurah,
-        prevSurah => l.actPrevSurah,
-        nextJuz => l.actNextJuz,
-        prevJuz => l.actPrevJuz,
-        goToPage => l.actGoToPage,
-        zoomIn => l.actZoomIn,
-        zoomOut => l.actZoomOut,
-        zoomReset => l.actZoomReset,
-        toggleZoom => l.actToggleZoom,
-        search => l.navSearch,
-        surahIndex => l.surahIndexTitle,
-        juzIndex => l.juzIndexTitle,
-        pageIndex => l.pageIndexTitle,
-        verseIndex => l.verseIndexTitle,
-        toggleBookmark => l.actToggleBookmark,
-        bookmarks => l.bookmarksTitle,
-        pageLayout => l.pageLayoutTitle,
-        cycleTheme => l.actCycleTheme,
-        menu => l.actMenu,
-        help => l.shortcutsHelpTitle,
-        dualPage => l.navDualPage.replaceAll('\n', ' '),
-        direction => l.actDirection,
-        scrollMode => l.actScrollMode,
-        toggleBorders => l.layoutBorders,
-        toggleMargins => l.layoutMargins,
-        toggleHeader => l.layoutHeader,
-        toggleFooter => l.layoutFooter,
+        nextPage => l.nextPage,
+        prevPage => l.prevPage,
+        firstPage => l.firstPage,
+        lastPage => l.lastPage,
+        nextSurah => l.nextSurah,
+        prevSurah => l.prevSurah,
+        nextJuz => l.nextJuz,
+        prevJuz => l.prevJuz,
+        zoomIn => l.zoomIn,
+        zoomOut => l.zoomOut,
+        zoomReset => l.zoomReset,
+        menu => l.showBars,
+        search => l.search,
+        surahIndex => l.surahs,
+        juzIndex => l.juzs,
+        pageIndex => l.pages,
+        bookmarks => l.bookmarks,
+        appearance => l.appearance,
+        pageLayout => l.page,
+        reading => l.reading,
+        more => l.more,
+        help => l.shortcuts,
+        toggleBookmark => l.bookmarkAdd,
+        cycleTheme => l.theme,
+        dualPage => l.pagesShown,
+        direction => l.direction,
+        scrollMode => l.turning,
+        toggleDesign => l.design,
+        toggleBorders => l.borders,
+        toggleMargins => l.margins,
+        toggleHeader => l.header,
+        toggleFooter => l.pageNumber,
       };
 }
 
 String groupLabel(ActionGroup g, AppLocalizations l) => switch (g) {
-      ActionGroup.navigate => l.groupNavigate,
-      ActionGroup.zoom => l.groupZoom,
+      ActionGroup.move => l.groupMove,
+      ActionGroup.zoom => l.zoom,
       ActionGroup.open => l.groupOpen,
-      ActionGroup.view => l.groupView,
+      ActionGroup.page => l.page,
     };
 
 /// A key plus modifiers, or a typed character (for keys like "?" whose
@@ -210,19 +211,18 @@ Bindings defaultBindings() {
     ReaderAction.prevSurah: const [KeyCombo(LogicalKeyboardKey.bracketLeft)],
     ReaderAction.nextJuz: const [KeyCombo(LogicalKeyboardKey.pageDown, shift: true)],
     ReaderAction.prevJuz: const [KeyCombo(LogicalKeyboardKey.pageUp, shift: true)],
-    ReaderAction.goToPage: [p(LogicalKeyboardKey.keyG)],
     ReaderAction.zoomIn: [p(LogicalKeyboardKey.equal), p(LogicalKeyboardKey.numpadAdd)],
     ReaderAction.zoomOut: [p(LogicalKeyboardKey.minus), p(LogicalKeyboardKey.numpadSubtract)],
     ReaderAction.zoomReset: [p(LogicalKeyboardKey.digit0), p(LogicalKeyboardKey.numpad0)],
-    ReaderAction.toggleZoom: const [KeyCombo(LogicalKeyboardKey.keyZ)],
-    ReaderAction.search: [p(LogicalKeyboardKey.keyF), const KeyCombo(LogicalKeyboardKey.slash)],
+    ReaderAction.search: [p(LogicalKeyboardKey.keyF), p(LogicalKeyboardKey.keyG), const KeyCombo(LogicalKeyboardKey.slash)],
     ReaderAction.surahIndex: const [KeyCombo(LogicalKeyboardKey.keyS)],
     ReaderAction.juzIndex: const [KeyCombo(LogicalKeyboardKey.keyJ)],
     ReaderAction.pageIndex: const [KeyCombo(LogicalKeyboardKey.keyP)],
-    ReaderAction.verseIndex: const [KeyCombo(LogicalKeyboardKey.keyV)],
     ReaderAction.toggleBookmark: const [KeyCombo(LogicalKeyboardKey.keyB)],
     ReaderAction.bookmarks: const [KeyCombo(LogicalKeyboardKey.keyB, shift: true)],
     ReaderAction.pageLayout: const [KeyCombo(LogicalKeyboardKey.keyL)],
+    ReaderAction.appearance: const [KeyCombo(LogicalKeyboardKey.keyA)],
+    ReaderAction.reading: const [KeyCombo(LogicalKeyboardKey.keyR)],
     ReaderAction.cycleTheme: const [KeyCombo(LogicalKeyboardKey.keyT)],
     ReaderAction.menu: const [KeyCombo(LogicalKeyboardKey.keyM)],
     ReaderAction.help: const [KeyCombo.char('?'), KeyCombo(LogicalKeyboardKey.f1)],
@@ -230,6 +230,8 @@ Bindings defaultBindings() {
     ReaderAction.direction: const [KeyCombo(LogicalKeyboardKey.keyH)],
     ReaderAction.scrollMode: const [KeyCombo(LogicalKeyboardKey.keyC)],
     for (final a in [
+      ReaderAction.more,
+      ReaderAction.toggleDesign,
       ReaderAction.toggleBorders,
       ReaderAction.toggleMargins,
       ReaderAction.toggleHeader,

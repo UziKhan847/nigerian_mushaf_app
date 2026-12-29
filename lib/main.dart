@@ -1,24 +1,23 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'l10n/app_localizations.dart';
+import 'l10n/names.dart';
 import 'loading_page.dart';
 import 'pages/about_page.dart';
-import 'pages/index_pages.dart';
 import 'pages/shortcuts_page.dart';
+import 'search/search_page.dart';
 import 'state/app_state.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (!kIsWeb) SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
   final settings = await Settings.load();
   final data = MushafData();
   // Start decoding the atlas while the first frame (splash) is built.
-  data.loadAtlas(initialPage: settings.lastPage.value).ignore();
+  data.loadAtlas(settings.design.value, initialPage: settings.lastPage.value).ignore();
 
   runApp(AppScope(
     settings: settings,
@@ -49,12 +48,7 @@ class MushafApp extends StatelessWidget {
             _ => ThemeMode.dark,
           },
           locale: s.locale.value,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
+          localizationsDelegates: FallbackDelegate.all,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) {
             final dark = Theme.of(context).brightness == Brightness.dark;
@@ -66,14 +60,11 @@ class MushafApp extends StatelessWidget {
           },
           home: const Material(type: MaterialType.transparency, child: LoadingPage()),
           routes: {
-            '/surah_index_page': (_) => const SurahIndexPage(),
-            '/page_index_page': (_) => const PageIndexPage(),
-            '/verse_index_page': (_) => const VerseIndexPage(),
-            '/juz_index_page': (_) => const JuzIndexPage(),
+            '/search_page': (_) => const SearchPage(),
             '/about_page': (_) => const AboutPage(),
             '/shortcuts_page': (_) => const ShortcutsPage(),
           },
-          navigatorObservers: [if (!kIsWeb) ImmersiveObserver()],
+          navigatorObservers: [ImmersiveObserver()],
         );
       },
     );

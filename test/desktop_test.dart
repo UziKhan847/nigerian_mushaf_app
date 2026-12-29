@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nigerian_mushaf_app/mushaf/zoom.dart';
@@ -68,6 +68,12 @@ void main() {
   });
 
   group('ZoomController', () {
+    test('moving past an edge gives back what was left', () {
+      final z = ZoomController()..viewport = const Size(400, 800);
+      z.zoomAt(Offset.zero, 2);
+      expect(z.panBy(const Offset(-500, 30)), const Offset(-100, 30));
+    });
+
     test('zoom keeps the point under the cursor fixed and clamps', () {
       final z = ZoomController()..viewport = const Size(400, 800);
       const focal = Offset(100, 200);
@@ -93,8 +99,10 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: ZoomViewport(
         controller: z,
-        zoomMode: false,
-        onExit: () {},
+        onPinch: () {},
+        onBeyond: (by) => by,
+        onPush: (_) {},
+        onTap: () {},
         child: const ColoredBox(color: Colors.white),
       ),
     ));

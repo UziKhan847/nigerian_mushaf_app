@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import 'icons/heritage_icons.dart';
 
 /// Shared building blocks for the Nigerian-heritage look.
@@ -127,72 +128,207 @@ class _ZigzagPainter extends CustomPainter {
   bool shouldRepaint(_ZigzagPainter old) => old.color != color;
 }
 
-// ── Bottom sheets ───────────────────────────────────────────────────────────
+// ── Panels ──────────────────────────────────────────────────────────────────
 
-Future<T?> showHeritageSheet<T>(
+/// Which bar a panel was opened from. (The same sides in every language.)
+enum PanelSide { left, right }
+
+bool panelsAreCards(BuildContext context) => MediaQuery.sizeOf(context).width >= 700;
+
+/// Opens a panel: a card beside its bar on a wide screen, else a sheet from
+/// the bottom. The page stays in sight, so changes are seen as they're made.
+/// [tall]: a list, given all the height there is.
+Future<T?> showPanel<T>(
   BuildContext context, {
+  required PanelSide side,
+  required HIcons icon,
   required String title,
-  required WidgetBuilder builder,
-  HIcons? icon,
+  required Widget child,
+  bool tall = false,
 }) {
-  return showModalBottomSheet<T>(
+  final close = AppLocalizations.of(context).close;
+  final panel = _Panel(icon: icon, title: title, tall: tall, child: child);
+  if (!panelsAreCards(context)) {
+    return showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      barrierLabel: close,
+      barrierColor: Colors.black.withValues(alpha: tall ? 0.4 : 0.12),
+      builder: (_) => panel,
+    );
+  }
+  final left = side == PanelSide.left;
+  return showGeneralDialog<T>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    constraints: const BoxConstraints(maxWidth: 560),
-    builder: (ctx) => HeritageSheet(title: title, icon: icon, child: builder(ctx)),
+    barrierDismissible: true,
+    barrierLabel: close,
+    barrierColor: Colors.black.withValues(alpha: 0.08),
+    transitionDuration: motion(context, 180),
+    transitionBuilder: (_, a, _, child) {
+      final t = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
+      return FadeTransition(
+        opacity: t,
+        child: SlideTransition(
+          position: Tween(begin: Offset(left ? -0.03 : 0.03, 0), end: Offset.zero).animate(t),
+          child: child,
+        ),
+      );
+    },
+    pageBuilder: (context, _, _) => SafeArea(
+      child: Align(
+        alignment: left ? Alignment.centerLeft : Alignment.centerRight,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(left ? 92 : 16, 16, left ? 16 : 92, 16),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: tall ? 420 : 380),
+            child: Material(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(22),
+              elevation: 10,
+              shadowColor: Colors.black54,
+              clipBehavior: Clip.antiAlias,
+              child: panel,
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 }
 
-class HeritageSheet extends StatelessWidget {
-  const HeritageSheet({super.key, required this.title, required this.child, this.icon});
+class _Panel extends StatelessWidget {
+  const _Panel({
+    required this.icon,
+    required this.title,
+    required this.tall,
+    required this.child,
+  });
+  final HIcons icon;
   final String title;
-  final HIcons? icon;
+  final bool tall;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 12, 22, 14),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: cs.onSurfaceVariant.withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(2),
+    final sheet = !panelsAreCards(context);
+    return Padding(
+      // (Above the keyboard, where there's a field to type in.)
+      padding: EdgeInsets.only(bottom: sheet ? MediaQuery.viewInsetsOf(context).bottom : 0),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: tall ? MainAxisSize.max : MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 8, 0),
+              child: Row(children: [
+                HIcon(icon, size: 22, color: cs.tertiary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(title,
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                ),
+                IconButton(
+                  tooltip: AppLocalizations.of(context).close,
+                  icon: HIcon(HIcons.close, size: 18, color: cs.onSurfaceVariant),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ]),
+            ),
+            const ZigzagDivider(height: 8, indent: 20),
+            if (tall)
+              Expanded(child: child)
+            else
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
+                  child: child,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A small heading in a panel.
+class PanelLabel extends StatelessWidget {
+  const PanelLabel(this.text, {super.key, this.note});
+  final String text;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 8),
+      child: Wrap(spacing: 8, children: [
+        Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+        if (note != null) Text(note!, style: TextStyle(fontSize: 13, color: color)),
+      ]),
+    );
+  }
+}
+
+/// One of a few, side by side.
+class Choice<T> extends StatelessWidget {
+  const Choice({super.key, required this.value, required this.options, required this.onChanged});
+  final T value;
+  final List<(T, HIcons?, String)> options;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final (v, icon, label) in options)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: v == value,
+                child: Material(
+                  color: v == value ? cs.primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(11),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(11),
+                    onTap: () => onChanged(v),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          if (icon != null) ...[
+                            HIcon(icon,
+                                size: 20, color: v == value ? cs.onPrimary : cs.onSurfaceVariant),
+                            const SizedBox(height: 4),
+                          ],
+                          Text(label,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13,
+                                height: 1.2,
+                                fontWeight: v == value ? FontWeight.w600 : FontWeight.w400,
+                                color: v == value ? cs.onPrimary : cs.onSurface,
+                              )),
+                        ]),
+                      ),
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              Row(children: [
-                if (icon != null) ...[
-                  HIcon(icon!, size: 22, color: cs.tertiary),
-                  const SizedBox(width: 10),
-                ],
-                Expanded(
-                  child: Text(title,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w700)),
-                ),
-              ]),
-              const SizedBox(height: 10),
-              const ZigzagDivider(),
-              const SizedBox(height: 12),
-              Flexible(child: child),
-            ],
-          ),
-        ),
+            ),
+        ]),
       ),
     );
   }
@@ -299,7 +435,7 @@ class HeritageScaffold extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          tooltip: AppLocalizations.of(context).back,
           icon: const HIcon(HIcons.back),
           onPressed: () => Navigator.maybePop(context),
         ),

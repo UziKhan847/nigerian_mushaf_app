@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
 import 'mushaf/reader.dart';
@@ -20,17 +19,13 @@ class LoadingPage extends StatefulWidget {
 }
 
 class _LoadingPageState extends State<LoadingPage> {
-  late final Future<void> _load = _start();
+  late Future<void> _load = _start();
 
   Future<void> _start() async {
     final app = context.app;
-    await app.data.loadAtlas(initialPage: app.settings.lastPage.value);
-    // Warm the verse text for search / indexes once the reader is up — but
-    // not on the web, where decoding 2 MB of JSON on a phone blocks the page
-    // just as the reader appears; there it loads when search/indexes open.
-    if (!kIsWeb) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => app.data.verses);
-    }
+    await app.data.loadAtlas(app.settings.design.value, initialPage: app.settings.lastPage.value);
+    // Search is ready by the time it's asked for.
+    WidgetsBinding.instance.addPostFrameCallback((_) => app.data.verses.ignore());
   }
 
   @override
@@ -40,8 +35,9 @@ class _LoadingPageState extends State<LoadingPage> {
       builder: (context, snap) {
         final Widget child;
         if (snap.hasError) {
-          child = _ErrorView(error: '${snap.error}');
-        } else if (snap.connectionState == ConnectionState.done) {
+          child = _ErrorView(
+              error: '${snap.error}', retry: () => setState(() => _load = _start()));
+        } else if (context.app.data.atlases.value != null) {
           child = const MushafReader();
         } else {
           child = const SplashView();
@@ -100,7 +96,8 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
               textDirection: TextDirection.rtl,
               style: TextStyle(fontFamily: 'Ruwudu', fontSize: 30, fontWeight: FontWeight.w700, color: cs.primary)),
           const SizedBox(height: 6),
-          Text(l.appTitle, style: TextStyle(fontSize: 16, color: cs.onSurfaceVariant)),
+          if (l.localeName != 'ar')
+            Text(l.appTitle, style: TextStyle(fontSize: 16, color: cs.onSurfaceVariant)),
           const SizedBox(height: 18),
           const SizedBox(width: 160, child: ZigzagDivider(height: 8)),
         ]),
@@ -151,8 +148,9 @@ class _StarDrawPainter extends CustomPainter {
 }
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.error});
+  const _ErrorView({required this.error, required this.retry});
   final String error;
+  final VoidCallback retry;
 
   @override
   Widget build(BuildContext context) {
@@ -169,6 +167,8 @@ class _ErrorView extends StatelessWidget {
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Text(error, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: retry, child: Text(AppLocalizations.of(context).retry)),
           ]),
         ),
       ),

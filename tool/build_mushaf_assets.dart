@@ -1,11 +1,13 @@
-// Converts the N16 sprite manifest (JSON, ~28 MB) into the compact binary
-// assets the app reads at runtime, and copies the two atlases.
+// Converts the N16 mushaf packages into the compact assets the app and the
+// website read, for both page designs, and copies their atlases.
 //
-//   dart run tool/build_mushaf_assets.dart <dir-with-N16_manifest.json> [out]
+//   dart run tool/build_mushaf_assets.dart <unzipped nigerian_updated dir> [out]
 //
+// The directory holds N16_atlas/ (classic: page number at the foot) and
+// N16_top_atlas/ (sūrah, page number and juz on one line at the top).
 // `out` defaults to assets/mushaf. Pure Dart, no packages.
 //
-// Output (all little-endian) — see lib/mushaf/render/atlas_format.dart:
+// Output per design, little-endian (see lib/mushaf/render/atlas_format.dart):
 //   sprites.bin      header + layout rects + sprite rects + (scos, ssin) table
 //   pages_NN.bin     20 pages per chunk: offsets, tx/ty, ids, xf index, layer
 //   atlas_2048.png / atlas_4096.png
@@ -39,29 +41,48 @@ void main(List<String> args) {
     stderr.writeln('usage: dart run tool/build_mushaf_assets.dart <src-dir> [out-dir]');
     exit(64);
   }
-  final src = Directory(args[0]);
-  final out = Directory(args.length > 1 ? args[1] : 'assets/mushaf')
-    ..createSync(recursive: true);
+  final out = args.length > 1 ? args[1] : 'assets/mushaf';
+  build('${args[0]}/N16_atlas/N16', '$out/classic', top: false);
+  build('${args[0]}/N16_top_atlas/N16_top', '$out/top', top: true);
+}
 
-  final manifest = jsonDecode(
-      File('${src.path}/N16_manifest.json').readAsStringSync()) as Map<String, dynamic>;
-  final sprites = (manifest['sprites'] as List).cast<Map<String, dynamic>>();
-  final pages = (manifest['pages'] as List).cast<Map<String, dynamic>>();
-  final pageSize = (manifest['meta']['pageSize'] as List).cast<num>();
-  final pageW = pageSize[0].toDouble(), pageH = pageSize[1].toDouble();
+/// One page of the source manifest.
+typedef Page = ({Uint16List ids, Float32List xf});
 
-  // ── Sprite rects (2048 coords; 4096 is exactly 2x — verified) ────────────
-  final rects = Uint16List(sprites.length * 4);
-  final kinds = <String>[];
-  for (var i = 0; i < sprites.length; i++) {
-    final r = (sprites[i]['rect2048'] as List).cast<num>();
-    final r4 = (sprites[i]['rect4096'] as List).cast<num>();
-    for (var k = 0; k < 4; k++) {
-      rects[i * 4 + k] = r[k].toInt();
-      if (r4[k] != r[k] * 2) throw StateError('sprite $i: rect4096 != 2*rect2048');
-    }
-    kinds.add(sprites[i]['kind'] as String);
+/// Reads `N16M` (the format is in the package's README).
+(Uint16List rects, List<int> kinds, List<Page> pages, double w, double h) readManifest(
+    String path) {
+  final bytes = File(path).readAsBytesSync();
+  final d = ByteData.sublistView(bytes);
+  int u16(int o) => d.getUint16(o, Endian.little);
+  int u32(int o) => d.getUint32(o, Endian.little);
+  if (String.fromCharCodes(bytes, 0, 4) != 'N16M' || u16(4) != 1) {
+    throw FormatException('$path: not an N16M v1 manifest');
   }
+  final spriteCount = u32(8), table = u32(20), index = u32(24);
+  final rects = Uint16List(spriteCount * 4), kinds = <int>[];
+  for (var i = 0; i < spriteCount; i++) {
+    for (var k = 0; k < 4; k++) { rects[i * 4 + k] = u16(table + i * 12 + k * 2); }
+    kinds.add(d.getUint8(table + i * 12 + 8));
+  }
+  final pages = <Page>[];
+  for (var p = 0; p < u16(6); p++) {
+    final off = u32(index + p * 8), n = u32(index + p * 8 + 4);
+    final xfOff = off + (2 * n + 3) ~/ 4 * 4;
+    pages.add((
+      ids: Uint16List.fromList([for (var i = 0; i < n; i++) u16(off + i * 2)]),
+      xf: Float32List.fromList(
+          [for (var i = 0; i < n * 4; i++) d.getFloat32(xfOff + i * 4, Endian.little)]),
+    ));
+  }
+  return (rects, kinds, pages, d.getFloat32(12, Endian.little), d.getFloat32(16, Endian.little));
+}
+
+const kindGlyph = 0, kindGlyphHalo = 1, kindDigit = 4; // 2, 3: ornament, its halo
+
+void build(String src, String outDir, {required bool top}) {
+  final out = Directory(outDir)..createSync(recursive: true);
+  final (rects, kinds, pages, pageW, pageH) = readManifest('${src}_manifest.bin');
 
   // ── (scos, ssin) table ───────────────────────────────────────────────────
   final xfIndex = <String, int>{};
@@ -78,10 +99,10 @@ void main(List<String> args) {
   final pageLayers = <Uint8List>[];
 
   for (var p = 0; p < pages.length; p++) {
-    final ids = (pages[p]['ids'] as List).cast<int>();
-    final xf = (pages[p]['xf'] as List).cast<num>();
+    final (:ids, :xf) = pages[p];
     final layers = Uint8List(ids.length);
     var hasHeader = false;
+    final line = top ? topLine(pages[p], rects, kinds, pageW, p + 1) : -1;
     for (var i = 0; i < ids.length; i++) {
       final sid = ids[i];
       final sc = xf[4 * i].toDouble(), ss = xf[4 * i + 1].toDouble();
@@ -96,15 +117,16 @@ void main(List<String> args) {
 
       int layer;
       switch (kinds[sid]) {
-        case 'digit':
+        case kindDigit:
           layer = layerFooter;
-        case 'glyph':
-        case 'glyphHalo':
+        case kindGlyph || kindGlyphHalo:
           layer = layerText;
-        default: // ornament, ornamentHalo
-          if (p < 2) {
+        default: // ornament or its halo
+          if (line >= 0 && i >= line && i < line + 3) {
+            layer = i == line + 1 ? layerFooter : layerHeader;
+          } else if (p < 2) {
             layer = layerFrame; // the illuminated opening pages
-          } else if (b < 175 && t >= 95 && (cx - pageW / 2).abs() < 160) {
+          } else if (!top && b < 175 && t >= 95 && (cx - pageW / 2).abs() < 160) {
             layer = layerHeader;
           } else if (r < 260 || l > pageW - 260) {
             layer = layerMargin;
@@ -120,7 +142,7 @@ void main(List<String> args) {
       if (!irregular.contains(p + 1)) {
         if (layer == layerHeader) headerBox.add(l, t, r, b);
         if (layer == layerFooter) footerBox.add(l, t, r, b);
-        if (layer == layerText && kinds[sid] == 'glyph') textBox.add(l, t, r, b);
+        if (layer == layerText && kinds[sid] == kindGlyph) textBox.add(l, t, r, b);
       }
     }
     if (hasHeader) headerPages++;
@@ -136,7 +158,7 @@ void main(List<String> args) {
   void f32(double v) { hdr.setFloat32(o, v, Endian.little); o += 4; }
   for (final c in 'N16S'.codeUnits) { hdr.setUint8(o++, c); }
   u32(1); // version
-  u32(sprites.length);
+  u32(kinds.length);
   u32(xfIndex.length);
   u32(pages.length);
   u32(chunkSize);
@@ -152,8 +174,7 @@ void main(List<String> args) {
     final txy = <double>[], ids = <int>[], xi = <int>[], lay = <int>[];
     for (var k = 0; k < count; k++) {
       final pg = pages[first + k];
-      final pids = (pg['ids'] as List).cast<int>();
-      final xf = (pg['xf'] as List).cast<num>();
+      final pids = pg.ids, xf = pg.xf;
       for (var i = 0; i < pids.length; i++) {
         txy..add(xf[4 * i + 2].toDouble())..add(xf[4 * i + 3].toDouble());
         ids.add(pids[i]);
@@ -187,14 +208,14 @@ void main(List<String> args) {
   File('${out.path}/sprites.bin').writeAsBytesSync(hb.buffer.asUint8List());
 
   for (final n in ['2048', '4096']) {
-    File('${src.path}/N16_atlas_$n.png').copySync('${out.path}/atlas_$n.png');
+    File('${src}_atlas_$n.png').copySync('${out.path}/atlas_$n.png');
   }
 
   // ── Self-check: re-read binary and compare with JSON ─────────────────────
-  _verify(out.path, pages, sprites.length);
+  _verify(out.path, src, rects);
 
   stdout
-    ..writeln('sprites: ${sprites.length}, xf table: ${xfIndex.length}, '
+    ..writeln('sprites: ${kinds.length}, xf table: ${xfIndex.length}, '
         'pages: ${pages.length}, placements: $totalPlacements')
     ..writeln('layers: ${[for (var i = 0; i < 5; i++) '${layerNames[i]}=${layerCounts[i]}'].join(', ')}')
     ..writeln('pages with header: $headerPages')
@@ -220,7 +241,44 @@ Uint8List _le32f(Float32List v) {
   return b.buffer.asUint8List();
 }
 
-void _verify(String dir, List<Map<String, dynamic>> pages, int spriteCount) {
+/// Where the top line's three sprites (sūrah, page number, juz) begin.
+int topLine(Page pg, Uint16List rects, List<int> kinds, double pageW, int page) {
+  (double, double, double) box(int i) {
+    final w = rects[pg.ids[i] * 4 + 2] * pg.xf[i * 4], h = rects[pg.ids[i] * 4 + 3] * pg.xf[i * 4];
+    final x = pg.xf[i * 4 + 2], y = pg.xf[i * 4 + 3];
+    return (math.min(x, x + w), math.max(x, x + w), y + h / 2);
+  }
+
+  final found = <int>[];
+  for (var i = 0; i + 2 < pg.ids.length; i++) {
+    if ([0, 1, 2].any((k) => kinds[pg.ids[i + k]] != 2)) continue;
+    final (l0, r0, y0) = box(i);
+    final (l1, r1, y1) = box(i + 1);
+    final (l2, r2, y2) = box(i + 2);
+    if (y1 < 200 && (y0 - y1).abs() < 16 && (y2 - y1).abs() < 16 &&
+        l0 > 235 && l0 < 265 && r0 - l0 > 40 &&
+        ((l1 + r1) / 2 - pageW / 2).abs() < 40 && r2 > 1280 && r2 < 1305 && r2 - l2 > 35) {
+      found.add(i);
+    }
+  }
+  if (found.length != 1) throw StateError('page $page: ${found.length} top lines');
+  return found.single;
+}
+
+/// Reads the output back and compares it with the package's own JSON.
+void _verify(String dir, String src, Uint16List rects) {
+  final manifest =
+      jsonDecode(File('${src}_manifest.json').readAsStringSync()) as Map<String, dynamic>;
+  final pages = (manifest['pages'] as List).cast<Map<String, dynamic>>();
+  final sprites = manifest['sprites'] as List;
+  final spriteCount = sprites.length;
+  for (var i = 0; i < spriteCount; i++) {
+    final r = (sprites[i]['rect2048'] as List).cast<num>();
+    final big = (sprites[i]['rect4096'] as List).cast<num>();
+    for (var k = 0; k < 4; k++) {
+      if (r[k] != rects[i * 4 + k] || big[k] != r[k] * 2) throw StateError('sprite $i: rect');
+    }
+  }
   final s = ByteData.sublistView(File('$dir/sprites.bin').readAsBytesSync());
   final xfCount = s.getUint32(12, Endian.little);
   final xfOff = 80 + spriteCount * 8;

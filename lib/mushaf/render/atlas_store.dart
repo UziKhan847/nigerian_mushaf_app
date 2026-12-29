@@ -6,14 +6,21 @@ import 'package:flutter/services.dart';
 import 'atlas_format.dart';
 import 'atlas_quality.dart';
 
+/// The mushaf's two page designs: [classic] has the page number at the foot;
+/// [top] has the sūrah, page number and juz on one line above the text.
+enum PageDesign { classic, top }
+
 /// Owns the decoded sprite atlas and hands out per-page draw geometry.
 ///
 /// Page data is split into 20-page chunks so web only downloads what is being
 /// read. Geometry is built once per (page, layer mask) and kept in a small LRU.
 class AtlasStore {
-  AtlasStore._(this.sheet, this.image, this.quality, this._bundle);
+  AtlasStore._(this.design, this.sheet, this.image, this.quality, this._bundle);
 
-  static const _dir = 'assets/mushaf';
+  final PageDesign design;
+
+  static String _dirOf(PageDesign d) => 'assets/mushaf/${d.name}';
+  String get _dir => _dirOf(design);
 
   final SpriteSheet sheet;
   final ui.Image image;
@@ -31,7 +38,16 @@ class AtlasStore {
   /// Bumped whenever a chunk finishes loading so waiting pages can rebuild.
   final ValueNotifier<int> revision = ValueNotifier(0);
 
+  void dispose() {
+    image.dispose();
+    revision.dispose();
+    _gone = true;
+  }
+
+  bool _gone = false;
+
   static Future<AtlasStore> load({
+    required PageDesign design,
     required AtlasQuality quality,
     AssetBundle? bundle,
     int initialPage = 0,
@@ -39,8 +55,8 @@ class AtlasStore {
     final b = bundle ?? rootBundle;
     final size = quality == AtlasQuality.high ? 4096 : 2048;
     // Both requests run concurrently.
-    final spritesF = b.load('$_dir/sprites.bin');
-    final pngF = b.load('$_dir/atlas_$size.png');
+    final spritesF = b.load('${_dirOf(design)}/sprites.bin');
+    final pngF = b.load('${_dirOf(design)}/atlas_$size.png');
     final png = await pngF;
     // The engine codec keeps the colours straight (not premultiplied), which
     // is what the atlas expects (same path as decodeImageFromList).
@@ -48,7 +64,7 @@ class AtlasStore {
         png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes));
     final image = (await codec.getNextFrame()).image;
     codec.dispose();
-    final store = AtlasStore._(SpriteSheet.parse(await spritesF), image, quality, b);
+    final store = AtlasStore._(design, SpriteSheet.parse(await spritesF), image, quality, b);
     await store._chunk(initialPage ~/ store.sheet.chunkSize);
     store.prefetch(initialPage);
     return store;
@@ -91,7 +107,7 @@ class AtlasStore {
       final c = PageChunk.parse(d);
       _chunks[i] = c;
       _pending.remove(i);
-      revision.value++;
+      if (!_gone) revision.value++;
       return c;
     });
   }

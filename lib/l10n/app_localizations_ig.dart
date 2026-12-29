@@ -12,127 +12,50 @@ class AppLocalizationsIg extends AppLocalizations {
   String get appTitle => 'Mushaf Naịjịrịa';
 
   @override
-  String get appSubtitle => 'المصحف النيجيري';
+  String get search => 'Chọọ';
 
   @override
-  String get appBy => 'site na Quran Quorum';
+  String get searchHint => 'Okwu, sūrah, ibe ma ọ bụ 2:255';
 
   @override
-  String get navSearch => 'Chọọ';
+  String get searchHelp =>
+      'Dee Arabic nwere akara ma ọ bụ enweghị. Nsụpe nkịtị na-arụkwa ọrụ.';
 
   @override
-  String get navPageIndex => 'Ibe';
+  String get searchNone => 'Ahụghị ihe ọ bụla';
 
   @override
-  String get navSurahIndex => 'Sūrah';
+  String get index => 'Ndepụta';
 
   @override
-  String get navVerseIndex => 'Amaokwu';
+  String get surahs => 'Sūrah';
 
   @override
-  String get navTheme => 'Ụdị';
+  String get juzs => 'Juz';
 
   @override
-  String get navPageColour => 'Agba\nibe';
+  String get pages => 'Ibe';
 
   @override
-  String get navVertical => 'Ọtọ';
+  String get bookmarks => 'Akara ibe';
 
   @override
-  String get navHorizontal => 'Nʼahịrị';
+  String get bookmarkAdd => 'Tinye akara n’ibe a';
 
   @override
-  String get navScrollMode => 'Ụdị\nịpịgharị';
-
-  @override
-  String get navSwipeMode => 'Ụdị\nịhapụ';
-
-  @override
-  String get navDualPage => 'Ibe\nabụọ';
-
-  @override
-  String get navAbout => 'Maka';
-
-  @override
-  String get navZoomPage => 'Mebuo';
-
-  @override
-  String get navExitZoom => 'Pụọ\nmmebu';
-
-  @override
-  String get navBookmarks => 'Akara';
-
-  @override
-  String get navBrightness => 'Ìhè';
-
-  @override
-  String get navJuzIndex => 'Juzʾ';
-
-  @override
-  String get navLanguage => 'Asụsụ';
-
-  @override
-  String get languagePickerTitle => 'Asụsụ';
-
-  @override
-  String get surahIndexTitle => 'Ndepụta Sūrah';
-
-  @override
-  String get pageIndexTitle => 'Ndepụta Ibe';
-
-  @override
-  String get verseIndexTitle => 'Ndepụta Amaokwu';
-
-  @override
-  String headerSurah(String name) {
-    return 'سُورَة $name';
-  }
-
-  @override
-  String headerJuz(String num) {
-    return 'جُزْء $num';
-  }
-
-  @override
-  String juzListTitle(int num) {
-    return 'Juzʾ $num';
-  }
-
-  @override
-  String juzStartsAt(String location) {
-    return 'Ọ na-amalite na $location';
-  }
-
-  @override
-  String get bookmarksTitle => 'Akara';
-
-  @override
-  String bookmarkAdd(int page) {
-    return 'Tinye akara nʼibe a ($page)';
-  }
-
-  @override
-  String bookmarkRemove(int page) {
-    return 'Wepụ ibe a ($page)';
-  }
+  String get bookmarkRemove => 'Wepụ akara';
 
   @override
   String get bookmarksEmpty => 'Enwebeghị akara';
 
   @override
-  String bookmarkPage(int page) {
-    return 'Ibe $page';
-  }
+  String get appearance => 'Ọdịdị';
 
   @override
-  String get brightnessTitle => 'Ìhè';
+  String get theme => 'Agba ngwa';
 
   @override
-  String get brightnessHint =>
-      'Na-ebelata ìhè ibe maka ịgụ akwụkwọ nʼabalị nke ọma.';
-
-  @override
-  String get themePickerTitle => 'Họrọ ụdị';
+  String get themeSystem => 'Dị ka ngwaọrụ';
 
   @override
   String get themeLight => 'Ìhè';
@@ -141,304 +64,217 @@ class AppLocalizationsIg extends AppLocalizations {
   String get themeDark => 'Ọchịchịrị';
 
   @override
-  String get themeWhite => 'Ọcha';
+  String get themeOled => 'Oji';
 
   @override
-  String get themeYellowCream => 'Odo dị nro';
+  String get pageColour => 'Agba ibe';
 
   @override
-  String get themeOled => 'OLED ojii';
+  String get pageColourNote => 'A na-eji ya naanị na agba ìhè';
 
   @override
-  String get themeCustom => 'Nke gị';
+  String get brightness => 'Nchapụta';
 
   @override
-  String get colourPickerTitle => 'Agba azụ ibe';
+  String get page => 'Ibe';
 
   @override
-  String get colourPickerHue => 'Agba';
+  String get design => 'Ụdị ibe';
 
   @override
-  String get colourPickerSaturation => 'Ịdị ọkụ agba';
+  String get designClassic => 'Nke mbụ';
 
   @override
-  String get colourPickerLightness => 'Ìhè';
+  String get designTop => 'Ahịrị elu';
 
   @override
-  String get colourPickerPresets => 'Nhọrọ';
+  String get borders => 'Ókè na ịchọ mma';
 
   @override
-  String get searchHint => 'Chọọ na Mushaf…';
+  String get margins => 'Akụkụ ibe';
 
   @override
-  String get searchModeQiyas => 'Qiyāsī';
+  String get header => 'Aha sūrah';
 
   @override
-  String get searchModeUthmani => 'Uthmānī';
+  String get pageNumber => 'Nọmba ibe';
 
   @override
-  String get searchModeRoot => 'Mgbọrọgwụ';
+  String get reading => 'Ọgụgụ';
 
   @override
-  String searchResultCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Nsonaazụ $count',
-      one: 'Nsonaazụ 1',
-      zero: 'Enweghị nsonaazụ',
-    );
-    return '$_temp0';
-  }
+  String get direction => 'Ụzọ mmegharị';
 
   @override
-  String get searchNoResults => 'Achọtaghị ihe dabara';
+  String get directionSideways => 'N’akụkụ';
 
   @override
-  String searchLoadMore(int remaining) {
-    return 'Bulite ọzọ  ($remaining fọdụrụ)';
-  }
+  String get directionUpDown => 'Elu na ala';
 
   @override
-  String get searchHintQiyas =>
-      'Pịnye ederede Arabic iji jiri nsụpe ọkọlọtọ chọọ.\n\nA na-eleghara tashkīl anya ma e wezuga obere mkpụrụedemede madd.';
+  String get turning => 'Ntụgharị ibe';
 
   @override
-  String get searchHintUthmani =>
-      'Pịnye ederede Arabic iji jiri odide Uthmānī chọọ.\n\nA na-ewepụ akara tashkīl niile tupu nhazi.';
+  String get turningPage => 'Otu ibe n’otu oge';
 
   @override
-  String get searchHintRoot =>
-      'Pịnye mgbọrọgwụ maọbụ isi okwu iji chọta ụdị niile metụtara ya.\n\nA na-ewepụ mmalite na njedebe ndị a na-ahụkarị nʼonwe ha.';
+  String get turningContinuous => 'Na-akwụsịghị';
 
   @override
-  String verseLocation(String surah, int verse, int page) {
-    return 'Sūrah $surah  ·  amaokwu $verse  ·  ibe $page';
-  }
+  String get pagesShown => 'Ibe a na-egosi';
 
   @override
-  String verseHeaderLocation(String surah) {
-    return 'Isi Sūrah · $surah';
-  }
+  String get one => 'Otu';
 
   @override
-  String surahPageRange(int first, int last, int verses) {
-    return 'Ibe $first–$last  ·  amaokwu $verses';
-  }
+  String get two => 'Abụọ';
 
   @override
-  String get aboutTitle => 'Maka';
+  String get more => 'Ndị ọzọ';
 
   @override
-  String get aboutSectionAbout => 'Maka';
+  String get language => 'Asụsụ';
 
   @override
-  String get aboutSectionFeatures => 'Atụmatụ';
+  String get shortcuts => 'Ụzọ mkpirisi igodo';
 
   @override
-  String get aboutSectionTechnical => 'Nka';
+  String get shortcutsHint =>
+      'Pịa igodo iji gbanwee ya. Ctrl na wiil, ma ọ bụ mkpịsị aka abụọ, na-eme ka o buo ibu.';
 
   @override
-  String get aboutSectionCredits => 'Ekele';
-
-  @override
-  String get aboutDescription =>
-      'Ngwa Mushaf Naịjịrịa na-egosi ibe 604 niile nke Mushaf Naịjịrịa dị ka onyonyo dị elu, na-echekwa agba mbụ, ịchọ mma, akara tashkīl, na odide Maghribi pụrụ iche nke ọdịnala Naịjịrịa nke ọma. A na-egosi ibe ọ bụla nʼoyiri abụọ — inki na ịchọ mma agba — ka ụdị dị ka Ọchịchịrị na OLED nwee ike ịgbanwe agba ederede nʼemetụghị oke ịchọ mma aka.\n\nMushaf Naịjịrịa bụ otu nʼime ihe odide Quran a na-ejikarị eme ihe na West Africa.';
-
-  @override
-  String get aboutCreditsBody =>
-      'Quran Quorum mepụtara ya\n\nMushaf Naịjịrịa bụ ihe odide dị nsọ nwere mgbọrọgwụ miri emi nʼọdịnala Quran nke West Africa. Anyị gbalịsiri ike igosi ya na dijitalụ jiri nlekọta na ikwesị ntụkwasị obi.\n\nIkike niile metụtara odide Mushaf Naịjịrịa bụ nke ndị na-elekọta ya.\n\n© Quran Quorum. Ikike niile echekwabara.';
-
-  @override
-  String get loadingFailed => 'Ibubata data Mushaf dara';
-
-  @override
-  String get featImages =>
-      'A na-egosi ibe ọ bụla dị ka onyonyo dị elu nwere oyiri inki na ịchọ mma dị iche';
-
-  @override
-  String get featThemes =>
-      'Ụdị: Ìhè, Ọcha, Odo dị nro, Ọchịchịrị, OLED ojii, na Nke gị';
-
-  @override
-  String get featModes =>
-      'Ịgụ nʼọtọ maọbụ nʼahịrị site na ịpịgharị nro maọbụ ịhapụ ibe';
-
-  @override
-  String get featDualZoom => 'Ngosi ibe abụọ na ụdị ọgụgụ nwere mmebu';
-
-  @override
-  String get featSearch =>
-      'Nchọ ederede zuru ezu nʼụdị Qiyāsī, Uthmānī, na mgbọrọgwụ';
-
-  @override
-  String get featIndexes =>
-      'Ndepụta Sūrah, ibe, na amaokwu maka njegharị ngwa ngwa';
-
-  @override
-  String get featBookmarks =>
-      'Akara na nmaliteghachi akpaaka nʼibe ikpeazụ ị gụrụ';
-
-  @override
-  String get featBrightness =>
-      'Mbelata ìhè nʼime ngwa maka ịgụ akwụkwọ nʼabalị';
-
-  @override
-  String get techFramework => 'Usoro';
-
-  @override
-  String get techState => 'Ọnọdụ';
-
-  @override
-  String get techRendering => 'Ngosi';
-
-  @override
-  String get techImagesLabel => 'Onyonyo';
-
-  @override
-  String get techPagesLabel => 'Ibe';
-
-  @override
-  String get aboutCreditsShort => '© Quran Quorum\nIkike niile echekwabara.';
-
-  @override
-  String get juzIndexTitle => 'Ndepụta Juzʾ';
-
-  @override
-  String get themeSystem => 'Nke ngwaọrụ';
-
-  @override
-  String get navPageLayout => 'Nhazi ibe';
-
-  @override
-  String get pageLayoutTitle => 'Nhazi ibe';
-
-  @override
-  String get layoutBorders => 'Ókè na ịchọ mma';
-
-  @override
-  String get layoutMargins => 'Akụkụ ibe';
-
-  @override
-  String get layoutHeader => 'Isi sūrah';
-
-  @override
-  String get layoutFooter => 'Nọmba ibe';
-
-  @override
-  String get pageColourLightOnly => 'Agba ibe na-arụ ọrụ naanị n’ụdị Ìhè.';
-
-  @override
-  String get featLayout =>
-      'Gosi ma ọ bụ zoo ókè, akụkụ, isi sūrah na nọmba ibe';
-
-  @override
-  String get actNextPage => 'Ibe na-esote';
-
-  @override
-  String get actPrevPage => 'Ibe gara aga';
-
-  @override
-  String get actFirstPage => 'Ibe mbụ';
-
-  @override
-  String get actLastPage => 'Ibe ikpeazụ';
-
-  @override
-  String get actNextSurah => 'Sūrah na-esote';
-
-  @override
-  String get actPrevSurah => 'Sūrah gara aga';
-
-  @override
-  String get actNextJuz => 'Juzʾ na-esote';
-
-  @override
-  String get actPrevJuz => 'Juzʾ gara aga';
-
-  @override
-  String get actGoToPage => 'Gaa n’ibe';
-
-  @override
-  String get actZoomIn => 'Mee ka ọ buo ibu';
-
-  @override
-  String get actZoomOut => 'Mee ka ọ dị nta';
-
-  @override
-  String get actZoomReset => 'Weghachi nha';
-
-  @override
-  String get actToggleZoom => 'Ụdị mmebu';
-
-  @override
-  String get actToggleBookmark => 'Kaa ibe a akara';
-
-  @override
-  String get actCycleTheme => 'Gbanwee ụdị';
-
-  @override
-  String get actMenu => 'Menu';
-
-  @override
-  String get actDirection => 'Ụzọ ịpịgharị';
-
-  @override
-  String get actScrollMode => 'Ụdị ịpịgharị / ịhapụ';
-
-  @override
-  String get groupNavigate => 'Njegharị';
-
-  @override
-  String get groupZoom => 'Mmebu';
-
-  @override
-  String get groupOpen => 'Mepee';
-
-  @override
-  String get groupView => 'Nlele';
-
-  @override
-  String get navShortcuts => 'Ụzọ mkpirisi';
-
-  @override
-  String get shortcutsTitle => 'Ụzọ mkpirisi kiibọọdụ';
-
-  @override
-  String get shortcutsIntro =>
-      'Pịa igodo iji gbanwee ya, ma ọ bụ + iji tinye ọzọ. Ctrl na ịpịgharị na-eme ka ibe buo ibu.';
+  String get shortcutsReset => 'Weghachi';
 
   @override
   String get shortcutsResetAll => 'Weghachi ha niile';
 
   @override
-  String get shortcutsAdd => 'Tinye';
+  String get shortcutsAdd => 'Tinye igodo';
 
   @override
-  String get shortcutsReset => 'Weghachi nke mbụ';
+  String get shortcutsPress => 'Pịa igodo ndị ịchọrọ';
 
   @override
-  String shortcutsConflict(String owner, String action) {
-    return '“$owner” na-eji igodo a. Jiri ya maka “$action” kama?';
+  String shortcutsTaken(String key, String other) {
+    return 'A na-eji $key eme “$other”. Jiri ya ebe a kama?';
   }
 
   @override
-  String get shortcutsReplace => 'Dochie';
+  String get replace => 'Jiri ya ebe a';
 
   @override
-  String get shortcutsPressKeys => 'Pịa igodo ị chọrọ iji…\n(Esc iji kagbuo)';
+  String get cancel => 'Kagbuo';
 
   @override
-  String get shortcutsHelpTitle => 'Ụzọ mkpirisi kiibọọdụ';
+  String get close => 'Mechie';
 
   @override
-  String get shortcutsCustomize => 'Hazie…';
+  String get back => 'Laghachi';
 
   @override
-  String goToPageHint(int max) {
-    return '1 – $max';
+  String get clear => 'Hichapụ';
+
+  @override
+  String get retry => 'Nwaa ọzọ';
+
+  @override
+  String get about => 'Banyere ngwa';
+
+  @override
+  String get aboutText =>
+      'Ibe 604 niile nke Mushaf Naịjịrịa, n’ọgụgụ Warsh, ya na akara ya nwere agba na ịchọ mma ya. Ibe ọ bụla na-apụta ìhè n’agbanyeghị nha ya.';
+
+  @override
+  String get aboutBy => 'Quran Quorum mere ya';
+
+  @override
+  String get aboutRights =>
+      'Ikike nke odide Mushaf Naịjịrịa bụ nke ndị na-elekọta ya.';
+
+  @override
+  String get licences => 'Ikike ngwa mepere emepe';
+
+  @override
+  String get loadingFailed => 'Enweghị ike ibupute Mushaf';
+
+  @override
+  String get groupMove => 'Njegharị';
+
+  @override
+  String get groupOpen => 'Imepe';
+
+  @override
+  String get zoom => 'Nha';
+
+  @override
+  String get zoomIn => 'Mee ka o buo ibu';
+
+  @override
+  String get zoomOut => 'Mee ka o pee mpe';
+
+  @override
+  String get zoomReset => 'Nha nkịtị';
+
+  @override
+  String get nextPage => 'Ibe na-esote';
+
+  @override
+  String get prevPage => 'Ibe gara aga';
+
+  @override
+  String get firstPage => 'Ibe mbụ';
+
+  @override
+  String get lastPage => 'Ibe ikpeazụ';
+
+  @override
+  String get nextSurah => 'Sūrah na-esote';
+
+  @override
+  String get prevSurah => 'Sūrah gara aga';
+
+  @override
+  String get nextJuz => 'Juz na-esote';
+
+  @override
+  String get prevJuz => 'Juz gara aga';
+
+  @override
+  String get showBars => 'Gosi ma ọ bụ zoo ogwe';
+
+  @override
+  String get offlineSave => 'Chekwaa maka ịgụ na-enweghị ịntanetị';
+
+  @override
+  String get offlineSaved => 'Echekwala ya: ọ na-arụ ọrụ na-enweghị ịntanetị';
+
+  @override
+  String pageN(String n) {
+    return 'Ibe $n';
   }
 
   @override
-  String get goToPageGo => 'Gaa';
+  String juzN(String n) {
+    return 'Juz $n';
+  }
+
+  @override
+  String versesN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'amaokwu $n',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String resultsN(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'nsonaazụ $n',
+    );
+    return '$_temp0';
+  }
 }

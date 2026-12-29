@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'atlas_format.dart';
@@ -40,10 +41,13 @@ class PageVisibility {
   Rect viewBox(SpriteSheet sheet) {
     if (margins) return Offset.zero & sheet.pageSize;
     const pad = 22.0;
-    final t = sheet.textBlock;
-    final top = header ? sheet.headerBand.top : t.top;
-    final bottom = footer ? sheet.footerBand.bottom : t.bottom;
-    return Rect.fromLTRB(t.left - pad, top - pad, t.right + pad, bottom + pad);
+    final box = sheet.textBlock;
+    double top = box.top, bottom = box.bottom;
+    for (final band in [if (header) sheet.headerBand, if (footer) sheet.footerBand]) {
+      top = math.min(top, band.top);
+      bottom = math.max(bottom, band.bottom);
+    }
+    return Rect.fromLTRB(box.left - pad, top - pad, box.right + pad, bottom + pad);
   }
 
   @override

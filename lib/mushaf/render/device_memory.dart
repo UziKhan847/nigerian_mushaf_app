@@ -1,6 +1,6 @@
-import 'device_memory_stub.dart'
-    if (dart.library.io) 'device_memory_io.dart'
-    if (dart.library.js_interop) 'device_memory_web.dart' as impl;
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 
 /// Total device RAM, when the platform tells us.
 class DeviceMemory {
@@ -9,12 +9,20 @@ class DeviceMemory {
   final bool lowRam;
 }
 
-/// Android/iOS: a tiny MethodChannel in MainActivity / AppDelegate.
-/// Web: `navigator.deviceMemory` (Chromium only). Desktop: unknown.
+const _channel = MethodChannel('nigerian_mushaf/device');
+
+/// Android and iOS: a tiny MethodChannel in MainActivity / AppDelegate.
+/// Desktop: unknown.
 Future<DeviceMemory> queryDeviceMemory() async {
+  if (!Platform.isAndroid && !Platform.isIOS) return const DeviceMemory();
   try {
-    return await impl.queryDeviceMemory();
-  } catch (_) {
+    final m = await _channel.invokeMapMethod<String, Object?>('memory');
+    final bytes = (m?['totalBytes'] as num?)?.toInt();
+    return DeviceMemory(
+      totalMb: bytes == null ? null : bytes ~/ (1024 * 1024),
+      lowRam: m?['lowRam'] == true,
+    );
+  } on Exception {
     return const DeviceMemory();
   }
 }

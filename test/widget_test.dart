@@ -2,12 +2,14 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nigerian_mushaf_app/l10n/app_localizations.dart';
+import 'package:nigerian_mushaf_app/l10n/names.dart';
 import 'package:nigerian_mushaf_app/loading_page.dart';
 import 'package:nigerian_mushaf_app/mushaf/render/atlas_format.dart';
 import 'package:nigerian_mushaf_app/mushaf/render/atlas_quality.dart';
+import 'package:nigerian_mushaf_app/mushaf/render/atlas_store.dart';
 import 'package:nigerian_mushaf_app/mushaf/render/device_memory.dart';
 import 'package:nigerian_mushaf_app/mushaf/render/page_view_box.dart';
 import 'package:nigerian_mushaf_app/state/app_state.dart';
@@ -27,39 +29,54 @@ List<double> _apply(List<double> m, Color c) {
 }
 
 void main() {
-  final haveAssets = File('assets/mushaf/sprites.bin').existsSync();
+  for (final design in PageDesign.values) {
+    group('${design.name} data', () {
+      final dir = 'assets/mushaf/${design.name}';
+      final sheet = SpriteSheet.parse(_read('$dir/sprites.bin'));
+      PageChunk chunkOf(int page) =>
+          PageChunk.parse(_read('$dir/pages_${'${(page - 1) ~/ 20}'.padLeft(2, '0')}.bin'));
 
-  group('binary atlas format', () {
-    test('sprite sheet header', () {
-      final sheet = SpriteSheet.parse(_read('assets/mushaf/sprites.bin'));
-      expect(sheet.pageCount, 604);
-      expect(sheet.rects.length, 2902 * 4);
-      expect(sheet.pageSize, const Size(1540, 2180));
-      expect(sheet.textBlock.contains(const Offset(770, 1000)), isTrue);
-      expect(sheet.headerBand.bottom, lessThan(sheet.footerBand.top));
-    }, skip: !haveAssets);
+      test('sprite sheet', () {
+        expect(sheet.pageCount, 604);
+        expect(sheet.pageSize, const Size(1540, 2180));
+        expect(sheet.textBlock.contains(const Offset(770, 1000)), isTrue);
+        expect(sheet.footerBand.top > sheet.textBlock.bottom, design == PageDesign.classic);
+      });
 
-    test('page geometry and layer filtering', () {
-      final sheet = SpriteSheet.parse(_read('assets/mushaf/sprites.bin'));
-      final chunk = PageChunk.parse(_read('assets/mushaf/pages_00.bin'));
-      final all = chunk.build(0, sheet, kAllLayers, 1);
-      expect(all.length, 4568); // page 1 in the manifest
+      test('the name and the number can each be left out, on every page', () {
+        for (var page = 1; page <= 604; page++) {
+          final chunk = chunkOf(page);
+          int count(LayerMask m) => chunk.build(page - 1, sheet, m, 1).length;
+          final all = count(kAllLayers);
+          final noName = count(kAllLayers & ~layerBit(MushafLayer.header));
+          final noNumber = count(kAllLayers & ~layerBit(MushafLayer.footer));
+          if (design == PageDesign.top) {
+            expect((all - noName, all - noNumber), (2, 1), reason: 'page $page');
+          } else {
+            expect(all - noNumber, '$page'.length, reason: 'page $page');
+          }
+        }
+      });
 
-      final p3 = chunk.build(2, sheet, kAllLayers, 1);
-      final noHeader = chunk.build(
-          2, sheet, kAllLayers & ~layerBit(MushafLayer.header), 1);
-      final noFooter = chunk.build(
-          2, sheet, kAllLayers & ~layerBit(MushafLayer.footer), 1);
-      expect(p3.length - noHeader.length, 1); // one cartouche
-      expect(p3.length - noFooter.length, 1); // page number "٣"
+      test('the large atlas is the small one doubled', () {
+        final small = chunkOf(3).build(2, sheet, kAllLayers, 1);
+        final big = chunkOf(3).build(2, sheet, kAllLayers, 2);
+        expect(big.rects[2], small.rects[2] * 2);
+        expect(big.rst[0], closeTo(small.rst[0] / 2, 1e-6));
+        expect(big.rst[2], small.rst[2]);
+      });
 
-      // 4096 atlas: rects doubled, scale halved, translation unchanged.
-      final big = chunk.build(2, sheet, kAllLayers, 2);
-      expect(big.rects[2], p3.rects[2] * 2);
-      expect(big.rst[0], closeTo(p3.rst[0] / 2, 1e-6));
-      expect(big.rst[2], p3.rst[2]);
-    }, skip: !haveAssets);
-  });
+      test('without margins, the box holds what is shown', () {
+        Rect box({bool h = true, bool f = true}) =>
+            PageVisibility(margins: false, header: h, footer: f).viewBox(sheet);
+        expect(const PageVisibility().viewBox(sheet), const Rect.fromLTWH(0, 0, 1540, 2180));
+        expect(box().width, lessThan(1540));
+        expect(box(h: false, f: false).height, lessThan(box().height));
+        expect(box().contains(sheet.headerBand.center), isTrue);
+        expect(box().contains(sheet.footerBand.center), isTrue);
+      });
+    });
+  }
 
   group('page palette', () {
     test('default light page is drawn unfiltered', () {
@@ -91,17 +108,6 @@ void main() {
       expect(noMargins & layerBit(MushafLayer.marginMark), 0);
       expect(noMargins & layerBit(MushafLayer.frame), isNot(0));
     });
-
-    test('view box crops to the text block', () {
-      final sheet = SpriteSheet.parse(_read('assets/mushaf/sprites.bin'));
-      final full = const PageVisibility().viewBox(sheet);
-      final crop = const PageVisibility(margins: false).viewBox(sheet);
-      final bare = const PageVisibility(margins: false, header: false, footer: false)
-          .viewBox(sheet);
-      expect(full, const Rect.fromLTWH(0, 0, 1540, 2180));
-      expect(crop.width, lessThan(full.width));
-      expect(bare.height, lessThan(crop.height));
-    }, skip: !haveAssets);
   });
 
   test('atlas quality', () {
@@ -139,7 +145,7 @@ void main() {
   testWidgets('splash renders', (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: AppThemes.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: FallbackDelegate.all,
       supportedLocales: AppLocalizations.supportedLocales,
       home: const SplashView(),
     ));

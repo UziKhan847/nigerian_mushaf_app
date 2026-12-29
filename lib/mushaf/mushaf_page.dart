@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../state/app_state.dart';
 import '../ui/heritage.dart';
 import '../ui/icons/heritage_icons.dart';
 import '../ui/theme.dart';
 import 'render/atlas_format.dart';
+import 'render/atlas_store.dart';
 import 'render/page_painter.dart';
 import 'render/page_palette.dart';
+import 'zoom.dart';
 
 /// Page look shared by every visible page: animated palette and view box,
 /// plus the layer mask. Provided once by [PageStyleScope] so theme or toggle
@@ -14,6 +16,7 @@ import 'render/page_palette.dart';
 class PageStyle extends InheritedWidget {
   const PageStyle({
     super.key,
+    required this.atlas,
     required this.palette,
     required this.viewBox,
     required this.aspect,
@@ -21,6 +24,7 @@ class PageStyle extends InheritedWidget {
     required super.child,
   });
 
+  final AtlasStore atlas;
   final PagePalette palette;
 
   /// Animated view box in page units.
@@ -36,6 +40,7 @@ class PageStyle extends InheritedWidget {
 
   @override
   bool updateShouldNotify(PageStyle old) =>
+      old.atlas != atlas ||
       old.palette != palette ||
       old.viewBox != viewBox ||
       old.aspect != aspect ||
@@ -58,15 +63,15 @@ class PageStyleScope extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.app;
     final s = app.settings;
-    final sheet = app.data.atlas.sheet;
     final platform = MediaQuery.platformBrightnessOf(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([s.theme, s.pageColor, s.visibility]),
+      listenable: Listenable.merge([s.theme, s.pageColor, s.visibility, app.data.atlases]),
       builder: (context, _) {
         final resolved = AppThemes.resolve(s.theme.value, platform);
         final palette = AppThemes.pagePalette(resolved, s.pageColor.value);
         final vis = s.visibility.value;
-        final box = vis.viewBox(sheet);
+        final atlas = app.data.atlas;
+        final box = vis.viewBox(atlas.sheet);
         final d = motion(context, 320);
         return TweenAnimationBuilder<PagePalette>(
           tween: _PaletteTween(end: palette),
@@ -77,6 +82,7 @@ class PageStyleScope extends StatelessWidget {
             duration: d,
             curve: Curves.easeInOutCubic,
             builder: (context, vb, _) => PageStyle(
+              atlas: atlas,
               palette: pal,
               viewBox: vb ?? box,
               aspect: box.width / box.height,
@@ -111,9 +117,8 @@ class _PageCanvasState extends State<PageCanvas> {
 
   @override
   Widget build(BuildContext context) {
-    final app = context.app;
-    final atlas = app.data.atlas;
     final style = PageStyle.of(context);
+    final atlas = style.atlas;
 
     final page = ValueListenableBuilder<int>(
       valueListenable: atlas.revision,
@@ -212,64 +217,58 @@ class FittedPage extends StatelessWidget {
 }
 
 /// A page at 90 % of the width, taller than the screen, scrolling inside
-/// itself. When [onPrev]/[onNext] are given, over-scrolling past an end
-/// moves to the neighbouring page ("scroll then swipe").
+/// itself. When [onTurn] is given, scrolling on past an end goes to the
+/// neighbouring page.
 class WidePage extends StatefulWidget {
-  const WidePage({super.key, required this.index, this.onPrev, this.onNext});
+  const WidePage({super.key, required this.index, required this.gate, this.onTurn});
   final int index;
-  final VoidCallback? onPrev, onNext;
+  final ReaderGate gate;
+  final void Function(int by)? onTurn;
 
   @override
   State<WidePage> createState() => _WidePageState();
 }
 
 class _WidePageState extends State<WidePage> {
-  final _sc = ScrollController();
-  bool _lock = false;
+  final _scroll = ScrollController();
+  late final ReaderController _reader = context.app.reader;
+  late final _physics =
+      ReaderPhysics(widget.gate, pages: false, parent: const BouncingScrollPhysics());
+  bool _turned = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _reader.inner[widget.index] = _scroll;
+  }
 
   @override
   void dispose() {
-    _sc.dispose();
+    if (_reader.inner[widget.index] == _scroll) _reader.inner.remove(widget.index);
+    _scroll.dispose();
     super.dispose();
   }
 
   bool _onScroll(ScrollUpdateNotification n) {
-    if (_lock || widget.onNext == null) return false;
-    final px = n.metrics.pixels, max = n.metrics.maxScrollExtent;
-    if (px < -55) {
-      _trigger(widget.onPrev!);
-    } else if (max > 0 && px > max + 55) {
-      _trigger(widget.onNext!);
-    }
+    if (_turned || widget.onTurn == null || widget.gate.closed) return false;
+    final by = n.metrics.pixels < -55 ? -1 : n.metrics.pixels > n.metrics.maxScrollExtent + 55 ? 1 : 0;
+    if (by == 0) return false;
+    _turned = true;
+    widget.onTurn!(by);
+    Future.delayed(const Duration(milliseconds: 600), () => _turned = false);
     return false;
-  }
-
-  void _trigger(VoidCallback nav) {
-    _lock = true;
-    nav();
-    Future.delayed(const Duration(milliseconds: 600), () {
-      if (mounted) _lock = false;
-    });
   }
 
   @override
   Widget build(BuildContext context) {
     final style = PageStyle.of(context);
-    final reader = context.app.reader;
     return LayoutBuilder(builder: (context, c) {
       final w = c.maxWidth * 0.9;
       return NotificationListener<ScrollUpdateNotification>(
         onNotification: _onScroll,
-        // Locked while zoomed or while Ctrl/⌘ is held (Ctrl+wheel zooms).
-        child: ListenableBuilder(
-          listenable: Listenable.merge([reader.zoomed, reader.modifierHeld]),
-          builder: (context, child) => SingleChildScrollView(
-            controller: _sc,
-            physics: reader.zoomed.value || reader.modifierHeld.value
-                ? const NeverScrollableScrollPhysics()
-                : const BouncingScrollPhysics(),
-            child: child,
-          ),
+        child: SingleChildScrollView(
+          controller: _scroll,
+          physics: _physics,
           child: Center(
             child: SizedBox(
               width: w,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/verses.dart';
@@ -66,6 +66,9 @@ class Settings {
           p.setBool('showHeader', v.header);
           p.setBool('showFooter', v.footer);
         }),
+        design = Pref(
+            PageDesign.values.asNameMap()[p.getString('pageDesign')] ?? PageDesign.classic,
+            (v) => p.setString('pageDesign', v.name)),
         keyBindings = KeyBindings(
           saved: p.getString('keyBindings'),
           save: (v) => p.setString('keyBindings', v),
@@ -89,6 +92,7 @@ class Settings {
     'showHeader',
     'showFooter',
     'keyBindings',
+    'pageDesign',
   };
 
   static Future<Settings> load() async => Settings(
@@ -107,6 +111,7 @@ class Settings {
   final Pref<int> lastPage;
   final Pref<List<int>> bookmarks;
   final Pref<PageVisibility> visibility;
+  final Pref<PageDesign> design;
 
   /// Desktop keyboard shortcuts (defaults + the user's changes).
   final KeyBindings keyBindings;
@@ -157,59 +162,19 @@ class Settings {
 /// Owns whichever scroll controller the reader is using and routes
 /// navigation to it.
 class ReaderController {
-  ReaderController(this.settings) {
-    zoom.addListener(_onZoomChanged);
-    zoomed.addListener(_onZoomModeChanged);
-  }
+  ReaderController(this.settings);
   final Settings settings;
 
-  /// Zoom mode: paging is locked, zoom controls show, pan/pinch is active.
-  final ValueNotifier<bool> zoomed = ValueNotifier(false);
-
-  /// Scale/translation of the reader viewport.
+  /// Scale and translation of the reader's viewport. There is no zoom mode:
+  /// a pinch, or Ctrl and the wheel, zooms; back at 100 % pages swipe again.
   final ZoomController zoom = ZoomController();
 
-  /// Ctrl/⌘ is held: scrollables lock so the wheel zooms instead.
-  final ValueNotifier<bool> modifierHeld = ValueNotifier(false);
+  /// The two bars over the page.
+  final ValueNotifier<bool> bars = ValueNotifier(false);
 
-  /// True when zoom mode was switched on by zooming in (Ctrl+scroll, pinch,
-  /// keyboard) rather than from the menu; it then switches off again when
-  /// the zoom returns to 100 %.
-  bool _autoZoomMode = false;
-
-  /// Set while the zoom animates back to 100 % after leaving zoom mode, so
-  /// the in-between frames don't switch zoom mode back on.
-  bool _exitingZoom = false;
-
-  void _onZoomChanged() {
-    if (_exitingZoom) {
-      if (!zoom.isZoomed) _exitingZoom = false;
-      return;
-    }
-    if (zoom.isZoomed && !zoomed.value) {
-      _autoZoomMode = true;
-      zoomed.value = true;
-    } else if (!zoom.isZoomed && zoomed.value && _autoZoomMode) {
-      _autoZoomMode = false;
-      zoomed.value = false;
-    }
-  }
-
-  void _onZoomModeChanged() {
-    if (!zoomed.value) {
-      _autoZoomMode = false;
-      if (zoom.isZoomed) {
-        _exitingZoom = true;
-        zoom.reset();
-      }
-    }
-  }
-
-  /// Turns zoom mode on from the menu / shortcut (stays on at 100 %).
-  void setZoomMode(bool on) {
-    _autoZoomMode = false;
-    zoomed.value = on;
-  }
+  /// The scroll position inside the page shown, where a page is taller than
+  /// the screen.
+  final Map<int, ScrollController> inner = {};
 
   /// Fires when a long jump happens so the reader can play a fade-through.
   final ValueNotifier<int> jumpTick = ValueNotifier(0);
@@ -258,19 +223,39 @@ class ReaderController {
 }
 
 /// Loaded mushaf data: the atlas (always) and the verse text (lazily, for
-/// search and the verse index).
+/// search).
 class MushafData {
-  AtlasStore? _atlas;
+  /// The design shown. Null until the splash has loaded it.
+  final ValueNotifier<AtlasStore?> atlases = ValueNotifier(null);
+  AtlasStore get atlas => atlases.value!;
 
-  /// Available once [loadAtlas] has completed (the splash waits for it).
-  AtlasStore get atlas => _atlas!;
+  AtlasQuality? _quality;
+  final _loads = <PageDesign, Future<AtlasStore>>{};
+  PageDesign? _wanted;
 
-  Future<void>? _atlasLoad;
-  Future<void> loadAtlas({required int initialPage}) =>
-      _atlasLoad ??= () async {
-        final quality = await detectAtlasQuality();
-        _atlas = await AtlasStore.load(quality: quality, initialPage: initialPage);
-      }();
+  /// Loads [design] and shows it; the design before it stays up until then.
+  Future<void> loadAtlas(PageDesign design, {required int initialPage}) async {
+    _wanted = design;
+    final store = await (_loads[design] ??= _load(design, initialPage));
+    if (_wanted != design || atlases.value == store) return;
+    final old = atlases.value;
+    atlases.value = store;
+    if (old == null) return;
+    _loads.remove(old.design);
+    // (Once the pages drawn with it are gone.)
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose()));
+  }
+
+  Future<AtlasStore> _load(PageDesign design, int page) async {
+    try {
+      _quality ??= await detectAtlasQuality();
+      return await AtlasStore.load(design: design, quality: _quality!, initialPage: page);
+    } catch (_) {
+      _loads.remove(design); // so it can be tried again
+      rethrow;
+    }
+  }
 
   Future<List<MushafVerse>>? _verses;
   List<MushafVerse>? _versesSync;

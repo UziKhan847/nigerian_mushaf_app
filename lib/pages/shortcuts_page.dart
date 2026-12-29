@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
@@ -16,7 +16,7 @@ class ShortcutsPage extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final kb = context.settings.keyBindings;
     return HeritageScaffold(
-      title: l.shortcutsTitle,
+      title: l.shortcuts,
       body: ListenableBuilder(
         listenable: kb,
         builder: (context, _) => ListView(
@@ -24,7 +24,7 @@ class ShortcutsPage extends StatelessWidget {
           children: [
             Row(children: [
               Expanded(
-                child: Text(l.shortcutsIntro,
+                child: Text(l.shortcutsHint,
                     style: TextStyle(
                         fontSize: 13.5, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ),
@@ -71,7 +71,8 @@ class _ActionRow extends StatelessWidget {
         HIcon(action.icon, size: 20, color: cs.tertiary),
         const SizedBox(width: 14),
         Expanded(child: Text(action.label(l), style: const TextStyle(fontSize: 14.5))),
-        Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.end, children: [
+        Flexible(
+          child: Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, children: [
           for (final k in keys)
             KeyChip(
               combo: k,
@@ -79,18 +80,20 @@ class _ActionRow extends StatelessWidget {
               onRemove: () => bindings.remove(action, k),
             ),
           if (keys.length < KeyBindings.maxPerAction)
-            ActionChip(
-              avatar: const HIcon(HIcons.keyboard, size: 16),
-              label: Text(l.shortcutsAdd),
+            IconButton(
+              tooltip: l.shortcutsAdd,
+              visualDensity: VisualDensity.compact,
+              icon: HIcon(HIcons.plus, size: 16, color: cs.onSurfaceVariant),
               onPressed: () => _record(context),
             ),
-        ]),
+          ]),
+        ),
         SizedBox(
           width: 40,
           child: bindings.isCustom(action)
               ? IconButton(
                   tooltip: l.shortcutsReset,
-                  icon: HIcon(HIcons.back, size: 18, color: cs.onSurfaceVariant),
+                  icon: HIcon(HIcons.undo, size: 18, color: cs.onSurfaceVariant),
                   onPressed: () => bindings.resetAction(action),
                 )
               : null,
@@ -112,13 +115,13 @@ class _ActionRow extends StatelessWidget {
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(combo.label()),
-          content: Text(l.shortcutsConflict(owner.label(l), action.label(l))),
+          content: Text(l.shortcutsTaken(combo.label(), owner.label(l))),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel)),
+                child: Text(l.cancel)),
             FilledButton(
-                onPressed: () => Navigator.pop(ctx, true), child: Text(l.shortcutsReplace)),
+                onPressed: () => Navigator.pop(ctx, true), child: Text(l.replace)),
           ],
         ),
       );
@@ -228,98 +231,13 @@ class _RecordDialogState extends State<_RecordDialog> {
       child: AlertDialog(
         icon: HIcon(HIcons.keyboard, size: 32, color: cs.tertiary),
         title: Text(widget.action.label(l)),
-        content: Text(l.shortcutsPressKeys, textAlign: TextAlign.center),
+        content: Text(l.shortcutsPress, textAlign: TextAlign.center),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(MaterialLocalizations.of(context).cancelButtonLabel)),
+              child: Text(l.cancel)),
         ],
       ),
     );
   }
-}
-
-/// "?" / F1: read-only cheat sheet with a link to the editor.
-Future<void> showShortcutsHelp(BuildContext context) {
-  final l = AppLocalizations.of(context);
-  final kb = context.settings.keyBindings;
-  return showDialog<void>(
-    context: context,
-    builder: (ctx) {
-      final cs = Theme.of(ctx).colorScheme;
-      return Dialog(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760, maxHeight: 640),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 22, 12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                HIcon(HIcons.keyboard, size: 24, color: cs.tertiary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(l.shortcutsHelpTitle,
-                      style: Theme.of(ctx).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w700)),
-                ),
-              ]),
-              const SizedBox(height: 10),
-              const ZigzagDivider(),
-              const SizedBox(height: 8),
-              Expanded(
-                child: LayoutBuilder(builder: (context, c) {
-                  final cols = c.maxWidth > 560 ? 2 : 1;
-                  final groups = ActionGroup.values;
-                  final perCol = (groups.length / cols).ceil();
-                  Widget column(Iterable<ActionGroup> gs) => Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final g in gs) ...[
-                            Padding(
-                              padding: const EdgeInsets.only(top: 10, bottom: 4),
-                              child: Text(groupLabel(g, l),
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.w700, color: cs.primary)),
-                            ),
-                            for (final a in ReaderAction.values.where(
-                                (a) => a.group == g && kb.of(a).isNotEmpty))
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 3),
-                                child: Row(children: [
-                                  Expanded(child: Text(a.label(l), style: const TextStyle(fontSize: 13.5))),
-                                  KeyChip(combo: kb.of(a).first),
-                                ]),
-                              ),
-                          ],
-                        ],
-                      );
-                  return SingleChildScrollView(
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      for (var i = 0; i < cols; i++) ...[
-                        if (i > 0) const SizedBox(width: 24),
-                        Expanded(child: column(groups.skip(i * perCol).take(perCol))),
-                      ],
-                    ]),
-                  );
-                }),
-              ),
-              const SizedBox(height: 8),
-              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    Navigator.of(context).pushNamed('/shortcuts_page');
-                  },
-                  child: Text(l.shortcutsCustomize),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: Text(MaterialLocalizations.of(ctx).closeButtonLabel)),
-              ]),
-            ]),
-          ),
-        ),
-      );
-    },
-  );
 }
